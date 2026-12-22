@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Dumbbell, LayoutDashboard, Scale, Sparkles, UserCog, Utensils } from "lucide-react";
+import { Dumbbell, LayoutDashboard, Scale, Sparkles, UserCog, Users, Utensils } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const desktopNavItems = [
@@ -10,6 +10,7 @@ const desktopNavItems = [
   { href: "/nutrition", label: "Nutrition", icon: Utensils },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/coach", label: "Coach", icon: Sparkles },
+  { href: "/buddies", label: "Buddies", icon: Users },
   { href: "/progress", label: "Progress", icon: Scale },
   { href: "/onboarding", label: "Profile", icon: UserCog },
 ];
@@ -18,8 +19,8 @@ const mobileNavItems = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/nutrition", label: "Meals", icon: Utensils },
   { href: "/workouts", label: "Train", icon: Dumbbell },
+  { href: "/buddies", label: "Buddies", icon: Users },
   { href: "/coach", label: "Coach", icon: Sparkles },
-  { href: "/progress", label: "Progress", icon: Scale },
 ];
 
 export function DesktopNav() {

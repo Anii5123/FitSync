@@ -140,6 +140,7 @@ Run strictly in this order inside **Supabase → SQL Editor** for any fresh envi
 | 8 | `supabase/migrations/0006_phase_1_6_habits_daily_summary.sql` | `activity_logs`, `sleep_logs`, `hydration_logs`, `daily_summaries`, RLS |
 | 9 | `supabase/migrations/0007_fix_grants_and_mixed_diet.sql` | Explicit `GRANT` privileges to `authenticated`, recursion-safe `profiles` UPDATE policy helpers, `'mixed'` diet constraint |
 | 10 | `supabase/migrations/0008_day_mode.sql` | Adds `day_mode` column (`normal|travel|busy|wfh`) to `daily_summaries` |
+| 11 | `supabase/migrations/0009_phase_2_2_buddy_connect.sql` | `buddy_connections`, `buddy_sharing_settings`, `activity_feed`, `reactions`, auto-seed default privacy trigger, `SECURITY DEFINER` RPCs (`search_buddies`, `get_buddy_shared_progress`, `get_my_buddy_profiles`) |
 
 > **Important Postgres Rule for Future Migrations:** Always include **both** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` + policies **AND** explicit `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ... TO authenticated;` (omit `UPDATE`/`DELETE` for append-only tables).
 

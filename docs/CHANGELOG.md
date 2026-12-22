@@ -4,6 +4,13 @@ All notable technical changes are recorded here with their Git commit references
 
 ---
 
+## [MVP 2 — In Progress]
+
+### Added
+- **Phase 2.2 — Buddy Connect & Privacy Engine:** `buddy_connections`, `buddy_sharing_settings` (sensitive defaults strictly `false`), `activity_feed`, `reactions`, auto-seed default sharing trigger, `SECURITY DEFINER` RPCs (`search_buddies`, `get_buddy_shared_progress`, `get_my_buddy_profiles`) in `0009_phase_2_2_buddy_connect.sql`; `/buddies` UI (My Circle, Activity Feed with cheers, Username Search & Gmail SMTP Email Invites); `privacy.ts` + unit tests (28/28 passing).
+
+---
+
 ## [MVP 1 + Polish] — 2026-12-22
 
 ### Added

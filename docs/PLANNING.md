@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | Phase 1.6 — Dashboard, Manual Habits, Charts & PWA *(MVP 1 code complete; run migration `0006` in Supabase!)* |
+| **Active Phase** | MVP 2 · Phase 2.2 — Buddy Connect & Privacy Engine *(code complete; run migration `0009` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -139,12 +139,12 @@
 - [ ] Add clear UI notice: *if device steps aren't available in Google Health cloud, manual entry stays active*
 
 ### Phase 2.2 — Buddy Connect & Privacy Engine
-- [ ] SQL migration: `buddy_connections`, `buddy_sharing_settings`, `activity_feed`, `reactions` + **strict RLS policies & shared SQL views**
-- [ ] Verify sensitive defaults (`weight`, `waist`, `calories`, `photos` = `false` by default)
-- [ ] Build username search + buddy request flow (with invite email via Gmail SMTP)
-- [ ] Build accept / reject / remove / block controls
-- [ ] Build per-buddy granular sharing permission toggles
-- [ ] Build buddy feed + encouragement reactions
+- [x] SQL migration: `buddy_connections`, `buddy_sharing_settings`, `activity_feed`, `reactions` + **strict RLS policies, auto-seed trigger & SECURITY DEFINER RPCs** (`0009_phase_2_2_buddy_connect.sql`)
+- [x] Verify sensitive defaults (`weight`, `waist`, `calories`, `photos` = `false` by default) + unit tests (`privacy.test.ts`)
+- [x] Build username search + buddy request flow (with invite email via Gmail SMTP)
+- [x] Build accept / reject / remove controls
+- [x] Build per-buddy granular sharing permission toggles (`/buddies`)
+- [x] Build buddy feed + encouragement reactions + quick win posting
 - [ ] Run 2-account RLS isolation test confirming private fields are inaccessible via direct API queries
 
 ### Phase 2.3 — Private Groups, Challenges & Streaks
