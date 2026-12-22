@@ -52,6 +52,8 @@ export async function evaluateTodayRecommendationsAction(): Promise<CoachActionR
     { data: weightsRaw },
     { data: existingRecs },
     { data: activePlan },
+    { data: activityRow },
+    { data: sleepRow },
   ] = await Promise.all([
     supabase
       .from("fitness_profiles")
@@ -91,6 +93,18 @@ export async function evaluateTodayRecommendationsAction(): Promise<CoachActionR
       .eq("user_id", user.id)
       .eq("is_active", true)
       .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("activity_logs")
+      .select("steps")
+      .eq("user_id", user.id)
+      .eq("local_date", localDate)
+      .maybeSingle(),
+    supabase
+      .from("sleep_logs")
+      .select("sleep_minutes")
+      .eq("user_id", user.id)
+      .eq("sleep_date", localDate)
       .maybeSingle(),
   ]);
 
@@ -154,9 +168,9 @@ export async function evaluateTodayRecommendationsAction(): Promise<CoachActionR
     meals,
     proteinConsumedG: macros.protein_g,
     proteinTargetG,
-    stepsToday: null, // Manual steps arrive in Phase 1.6
+    stepsToday: activityRow ? Number(activityRow.steps) : null,
     stepsTarget: fitness?.daily_steps_target ?? 8000,
-    lastSleepMinutes: null, // Manual sleep arrives in Phase 1.6
+    lastSleepMinutes: sleepRow ? Number(sleepRow.sleep_minutes) : null,
     weightLogs: (weightsRaw ?? []).map((w) => ({
       localDate: w.local_date,
       weightKg: Number(w.weight_kg),

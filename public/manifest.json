@@ -1,0 +1,18 @@
+{
+  "name": "FitSync — Adaptive Fitness Coach",
+  "short_name": "FitSync",
+  "description": "Your fitness. Your people. Your progress. Adaptive meals, equipment-aware workouts, and habit tracking.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#07111a",
+  "theme_color": "#10b981",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

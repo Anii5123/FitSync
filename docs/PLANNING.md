@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | Phase 1.5 — Deterministic Adaptive Rule Engine *(code complete; run migration `0005` in Supabase)* |
+| **Active Phase** | Phase 1.6 — Dashboard, Manual Habits, Charts & PWA *(MVP 1 code complete; run migration `0006` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -115,13 +115,13 @@
 ---
 
 ### Phase 1.6 — Dashboard, Manual Habits & PWA Launch
-- [ ] SQL migration: `activity_logs`, `sleep_logs`, `hydration_logs`, `daily_summaries` + RLS policies
-- [ ] Build quick-add buttons for **manual steps, sleep duration, water intake, weight**
-- [ ] Build daily completion percentage & streak calculation (in user's local timezone)
-- [ ] Build Dark Dashboard with crisp overview cards + Adaptive Card + upcoming workout + meal schedule
-- [ ] Build Recharts trend views (weight trend, waist trend, weekly steps, protein adherence, workouts)
-- [ ] Add PWA `manifest.json` + icons + mobile bottom nav + desktop sidebar
-- [ ] **Dogfood Milestone:** Deploy and use FitSync daily for **1–2 weeks**; log UX pain points in Backlog below before starting MVP 2
+- [x] SQL migration: `activity_logs`, `sleep_logs`, `hydration_logs`, `daily_summaries` + RLS policies (`0006_phase_1_6_habits_daily_summary.sql`)
+- [x] Build quick-add buttons for **manual steps, sleep duration, water intake, weight** (`QuickHabitsBar`)
+- [x] Build daily completion percentage & streak calculation (in user's local timezone)
+- [x] Build Dark Dashboard with crisp overview cards + Adaptive Card + upcoming workout + quick-add bar
+- [x] Build Recharts trend views (weight trend, waist trend, daily steps, daily protein)
+- [x] Add PWA `manifest.json` + icon + mobile bottom nav + desktop sidebar
+- [ ] **Dogfood Milestone:** Deploy to Vercel and use FitSync daily for **1–2 weeks**; log UX pain points in Backlog below before starting MVP 2
 
 **Exit Criteria:** Stable daily-driver web app installed on your phone home screen.
 
