@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | Phase 1.4 — Workouts & Gym-to-Home Engine *(code complete; run migration `0004` + seed `002` in Supabase)* |
+| **Active Phase** | Phase 1.5 — Deterministic Adaptive Rule Engine *(code complete; run migration `0005` in Supabase)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -97,18 +97,18 @@
 ---
 
 ### Phase 1.5 — Deterministic Adaptive Engine
-- [ ] SQL migration: `recommendations`, `recommendation_actions` + RLS policies
-- [ ] Build pure TypeScript rule engine in `src/modules/adaptive-engine/`:
-  - [ ] Missed / delayed meal handler (asks skipped vs delayed; no doubling/starvation)
-  - [ ] Low protein evening suggestion (diet + allergy aware)
-  - [ ] Short-on-time workout compressor (e.g., 60 → 25 min, prioritizes compounds)
-  - [ ] Equipment-unavailable / Gym-to-Home swapper
-  - [ ] Poor sleep (< 5.5h) advisory check
-  - [ ] Low step count (< 50% evening) short-walk nudge
-  - [ ] 14-day weight plateau summary (never auto-cuts calories)
-- [ ] Write Vitest unit tests covering every rule and safety boundary
-- [ ] Build interactive Adaptive Recommendation Cards (Accept / Dismiss / Edit)
-- [ ] Build Recommendation History page
+- [x] SQL migration: `recommendations`, `recommendation_actions` + RLS policies (`0005_phase_1_5_adaptive_engine.sql`)
+- [x] Build pure TypeScript rule engine in `src/modules/adaptive-engine/`:
+  - [x] Missed / delayed meal handler (asks skipped vs delayed; no doubling/starvation)
+  - [x] Low protein evening suggestion (diet + allergy aware)
+  - [x] Short-on-time workout compressor (e.g., 60 → 25 min, prioritizes compounds)
+  - [x] Equipment-unavailable / Gym-to-Home swapper
+  - [x] Poor sleep (< 5.5h) advisory check
+  - [x] Low step count (< 50% evening) short-walk nudge
+  - [x] 14-day weight plateau summary (never auto-cuts calories)
+- [x] Write Vitest unit tests covering every rule and safety boundary
+- [x] Build interactive Adaptive Recommendation Cards (Accept / Dismiss / Edit) at `/coach`
+- [x] Build Recommendation History page (integrated into `/coach`)
 
 **Exit Criteria:** Triggering missed breakfast or 25-min workout generates a safe, explainable, one-tap adjustment.
 

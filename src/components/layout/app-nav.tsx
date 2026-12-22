@@ -2,22 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Dumbbell, LayoutDashboard, Scale, UserCog, Utensils } from "lucide-react";
+import { Dumbbell, LayoutDashboard, Scale, Sparkles, UserCog, Utensils } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const navItems = [
+const desktopNavItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/nutrition", label: "Nutrition", icon: Utensils },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
+  { href: "/coach", label: "Coach", icon: Sparkles },
   { href: "/progress", label: "Progress", icon: Scale },
   { href: "/onboarding", label: "Profile", icon: UserCog },
+];
+
+const mobileNavItems = [
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { href: "/nutrition", label: "Meals", icon: Utensils },
+  { href: "/workouts", label: "Train", icon: Dumbbell },
+  { href: "/coach", label: "Coach", icon: Sparkles },
+  { href: "/progress", label: "Progress", icon: Scale },
 ];
 
 export function DesktopNav() {
   const pathname = usePathname();
   return (
     <nav className="hidden items-center gap-1 md:flex">
-      {navItems.map(({ href, label, icon: Icon }) => {
+      {desktopNavItems.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link
@@ -44,7 +53,7 @@ export function MobileBottomNav() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1e3346] bg-[#07111a]/95 px-2 py-2 backdrop-blur md:hidden">
       <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
-        {navItems.map(({ href, label, icon: Icon }) => {
+        {mobileNavItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link

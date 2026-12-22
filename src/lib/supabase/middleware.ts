@@ -4,7 +4,7 @@ import { getSupabasePublicKey, isSupabaseConfigured } from "@/lib/env";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
-const PROTECTED_PREFIXES = ["/dashboard", "/nutrition", "/workouts", "/progress", "/buddies", "/settings", "/onboarding"];
+const PROTECTED_PREFIXES = ["/dashboard", "/nutrition", "/workouts", "/coach", "/progress", "/buddies", "/settings", "/onboarding"];
 const AUTH_PAGES = ["/login", "/register", "/forgot-password"];
 
 export async function updateSession(request: NextRequest) {
