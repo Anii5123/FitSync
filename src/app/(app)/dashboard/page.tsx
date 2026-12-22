@@ -13,6 +13,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { QuickHabitsBar } from "@/components/dashboard/quick-habits-bar";
+import { DayModeSelector } from "@/components/dashboard/day-mode-selector";
 import { LazyTrendCharts } from "@/components/charts/lazy-trend-charts";
 import type { TrendPoint } from "@/components/charts/trend-charts";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -29,6 +30,7 @@ import {
 import { GOAL_OPTIONS } from "@/modules/fitness/schemas";
 import { estimateDefaultTargets, sumMacros } from "@/modules/nutrition/calc";
 import { computeConsistencyStreak, computeDailyCompletion } from "@/modules/habits/scoring";
+import { isValidDayMode, type DayMode } from "@/modules/habits/day-mode";
 
 export default async function DashboardPage() {
   const configured = isSupabaseConfigured();
@@ -53,6 +55,7 @@ export default async function DashboardPage() {
   let latestWaistCm: number | null = null;
   let completionPct = 0;
   let streak = 0;
+  let dayMode: DayMode = "normal";
   let topRec: { rule_code: string; trigger_summary: string; explanation: string } | null = null;
   let upcomingWorkoutName: string | null = null;
   let weightTrend: TrendPoint[] = [];
@@ -160,7 +163,7 @@ export default async function DashboardPage() {
           .not("completed_at", "is", null),
         supabase
           .from("daily_summaries")
-          .select("local_date, completion_pct")
+          .select("local_date, completion_pct, day_mode")
           .eq("user_id", user.id)
           .order("local_date", { ascending: false })
           .limit(60),
@@ -243,6 +246,13 @@ export default async function DashboardPage() {
           .map((s) => ({ localDate: s.local_date, score: Number(s.completion_pct) })),
       ];
       streak = computeConsistencyStreak(scoreList, today);
+
+      const todaySummary = (summaryHistory ?? []).find((s) => s.local_date === today) as
+        | { day_mode?: string }
+        | undefined;
+      if (todaySummary && isValidDayMode(todaySummary.day_mode)) {
+        dayMode = todaySummary.day_mode;
+      }
 
       topRec = recRow ?? null;
 
@@ -335,6 +345,9 @@ export default async function DashboardPage() {
           </div>
         )}
       </section>
+
+      {/* 1-Tap Today's Mode (handles varying daily work/travel schedules) */}
+      <DayModeSelector initialMode={dayMode} />
 
       {/* Active Adaptive Recommendation Callout */}
       {topRec && (

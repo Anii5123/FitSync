@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dates";
 import { computeDailyCompletion } from "@/modules/habits/scoring";
+import { isValidDayMode, type DayMode } from "@/modules/habits/day-mode";
 import { estimateDefaultTargets, sumMacros } from "@/modules/nutrition/calc";
 
 export type HabitActionResult = {
@@ -261,4 +262,33 @@ export async function resetTodayWaterAction(): Promise<HabitActionResult> {
   await refreshDailySummary(supabase, user.id, localDate);
   revalidatePath("/dashboard");
   return { success: "Reset today's hydration log." };
+}
+
+export async function setDayModeAction(mode: DayMode): Promise<HabitActionResult> {
+  if (!isValidDayMode(mode)) return { error: "Invalid day mode." };
+
+  const { supabase, user, timezone } = await getAuthContext();
+  if (!user) return { error: "Please sign in first." };
+
+  const localDate = getLocalDateString(new Date(), timezone);
+  const { error } = await supabase.from("daily_summaries").upsert(
+    {
+      user_id: user.id,
+      local_date: localDate,
+      day_mode: mode,
+    },
+    { onConflict: "user_id,local_date" }
+  );
+
+  if (error) {
+    return {
+      error: error.message.includes("day_mode")
+        ? "Run supabase/migrations/0008_day_mode.sql in Supabase SQL Editor first."
+        : error.message,
+    };
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/coach");
+  return { success: `Switched Today's Mode to ${mode}.` };
 }

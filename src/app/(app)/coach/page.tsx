@@ -7,6 +7,8 @@ import {
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import { DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dates";
+import { isValidDayMode, type DayMode } from "@/modules/habits/day-mode";
 import type { AdaptivePlannedExercise, RuleCode } from "@/modules/adaptive-engine/types";
 
 export default async function CoachPage() {
@@ -22,7 +24,8 @@ export default async function CoachPage() {
   if (!user) redirect("/login");
   const supabase = await createClient();
 
-  const [{ data: recsRaw }, { data: activePlan }] = await Promise.all([
+  const [{ data: profile }, { data: recsRaw }, { data: activePlan }] = await Promise.all([
+    supabase.from("profiles").select("timezone").eq("id", user.id).maybeSingle(),
     supabase
       .from("recommendations")
       .select(
@@ -41,6 +44,20 @@ export default async function CoachPage() {
       .limit(1)
       .maybeSingle(),
   ]);
+
+  const today = getLocalDateString(new Date(), profile?.timezone ?? DEFAULT_TIMEZONE);
+  const { data: summaryToday } = await supabase
+    .from("daily_summaries")
+    .select("day_mode")
+    .eq("user_id", user.id)
+    .eq("local_date", today)
+    .maybeSingle();
+
+  const initialDayMode: DayMode = isValidDayMode(
+    (summaryToday as { day_mode?: string } | null)?.day_mode
+  )
+    ? ((summaryToday as { day_mode: DayMode }).day_mode)
+    : "normal";
 
   const recommendations: RecommendationDTO[] = (recsRaw ?? []).map((r) => ({
     id: r.id,
@@ -83,5 +100,11 @@ export default async function CoachPage() {
         }))
     : [];
 
-  return <CoachClient recommendations={recommendations} workoutDays={workoutDays} />;
+  return (
+    <CoachClient
+      recommendations={recommendations}
+      workoutDays={workoutDays}
+      initialDayMode={initialDayMode}
+    />
+  );
 }

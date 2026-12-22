@@ -22,6 +22,8 @@ import {
   type CoachActionResult,
 } from "@/app/(app)/coach/actions";
 import { cn } from "@/lib/utils";
+import { DayModeSelector } from "@/components/dashboard/day-mode-selector";
+import { getDayModeConfig, type DayMode } from "@/modules/habits/day-mode";
 import { buildMissedMealGuidance, compressWorkoutPlan } from "@/modules/adaptive-engine/rules";
 import type { AdaptivePlannedExercise, RuleCode } from "@/modules/adaptive-engine/types";
 
@@ -47,6 +49,7 @@ export interface CoachWorkoutDayDTO {
 interface CoachClientProps {
   recommendations: RecommendationDTO[];
   workoutDays: CoachWorkoutDayDTO[];
+  initialDayMode: DayMode;
 }
 
 const RULE_LABELS: Record<RuleCode, string> = {
@@ -59,7 +62,11 @@ const RULE_LABELS: Record<RuleCode, string> = {
   WEIGHT_PLATEAU: "Trend Review",
 };
 
-export function CoachClient({ recommendations, workoutDays }: CoachClientProps) {
+export function CoachClient({
+  recommendations,
+  workoutDays,
+  initialDayMode,
+}: CoachClientProps) {
   const router = useRouter();
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -69,8 +76,11 @@ export function CoachClient({ recommendations, workoutDays }: CoachClientProps) 
   const [mealMode, setMealMode] = useState<"skipped" | "delayed">("skipped");
 
   // Interactive Workout Compressor
+  const modeCfg = getDayModeConfig(initialDayMode);
   const [selectedDayId, setSelectedDayId] = useState<string>(workoutDays[0]?.id ?? "");
-  const [availableMinutes, setAvailableMinutes] = useState<number>(25);
+  const [availableMinutes, setAvailableMinutes] = useState<number>(
+    modeCfg.suggestedWorkoutMinutes ?? 25
+  );
 
   const pendingRecs = recommendations.filter((r) => r.status === "pending");
   const historyRecs = recommendations.filter((r) => r.status !== "pending");
@@ -140,6 +150,9 @@ export function CoachClient({ recommendations, workoutDays }: CoachClientProps) 
           </button>
         </div>
       )}
+
+      {/* 1-Tap Today's Mode */}
+      <DayModeSelector initialMode={initialDayMode} />
 
       {/* Pending Recommendations */}
       <section className="space-y-3">
