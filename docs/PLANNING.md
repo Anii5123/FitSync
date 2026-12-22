@@ -1,0 +1,261 @@
+# FitSync — Execution & Planning Tracker
+
+> Use this file as your living project checklist. Tick items as they are completed, record key decisions, and keep MVP scope tight so each release actually ships.
+>
+> **Reference:** [BLUEPRINT.md](./BLUEPRINT.md) · [FitSync_Project_Blueprint.pdf](./FitSync_Project_Blueprint.pdf)
+
+---
+
+## Current Status Snapshot
+
+| Field | Value |
+|---|---|
+| **Active MVP** | MVP 1 — Personal Adaptive Coach |
+| **Active Phase** | Phase 1.1 — Foundation, Auth & Gmail SMTP *(code scaffolded; awaiting Supabase/Gmail keys & live deploy)* |
+| **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
+| **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
+| **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
+
+---
+
+## 1. Pre-Build Setup Checklist
+
+- [ ] Create GitHub repository for `FitSync`
+- [ ] Create free Vercel account and connect GitHub repository
+- [ ] Create free Supabase project (note region closest to India, e.g., Mumbai `ap-south-1`)
+- [ ] Enable 2FA on personal Gmail account and generate a **16-character App Password**
+- [ ] Store Supabase URL, Anon Key, Service Role Key, and Gmail SMTP creds in local `.env.local` (never commit!)
+- [ ] Generate `TOKEN_ENCRYPTION_KEY` (32-byte random hex) and `CRON_SECRET`
+- [ ] *(Later, before Phase 2.5)* Create Gemini API key in Google AI Studio
+- [ ] *(Optional, Phase 2.1)* Create Google Cloud project + enable Google Health API + OAuth 2.0 Client (Testing mode)
+
+---
+
+## 2. MVP 1 — Personal Adaptive Coach *(You First)*
+
+### Phase 1.1 — Foundation, Auth & Gmail SMTP
+- [x] Scaffold Next.js (App Router, TypeScript, Tailwind CSS) project
+- [x] Configure Lucide icons, Zod, and Vitest (ready for shadcn/ui components as needed)
+- [x] Set up Supabase client helpers (`client.ts`, `server.ts`, `admin.ts`, `middleware.ts`)
+- [ ] Configure Gmail SMTP inside Supabase Auth settings (host `smtp.gmail.com`, port `465`, SSL, App Password)
+- [x] Build `src/modules/mailer/` SMTP adapter for app-level emails
+- [x] Write initial SQL migration: `organizations` (dormant), `profiles`, `user_consents` + RLS policies + auto-profile trigger on signup
+- [x] Build Auth pages: `/login`, `/register`, `/forgot-password`, `/reset-password`
+- [x] Add `/api/health` endpoint
+- [ ] Run migration in Supabase SQL Editor, deploy to Vercel, and verify email signup + password reset on `.vercel.app`
+
+**Exit Criteria:** Register a test account, receive real verification email from Gmail SMTP, reset password, and stay logged in on Vercel.
+
+---
+
+### Phase 1.2 — Onboarding & Fitness Baseline
+- [ ] SQL migration: `fitness_profiles`, `fitness_baselines`, `weight_logs`, `body_measurements`, `fitness_goals` + RLS policies
+- [ ] Build unit conversion utility (`src/lib/units.ts`: `kg ↔ lb`, `cm ↔ in`)
+- [ ] Build timezone-aware date utility (`src/lib/dates.ts` using `profiles.timezone`, default `Asia/Kolkata`)
+- [ ] Build multi-step Onboarding wizard:
+  - [ ] Basic info (name, dob, gender optional, timezone)
+  - [ ] Body stats & goal (height, current weight, target weight, waist, fat loss / gain / recomp / maintenance)
+  - [ ] Equipment & location (home/gym, available gear e.g., 5 kg dumbbells)
+  - [ ] Nutrition preferences (veg/eggetarian/non-veg, allergies)
+  - [ ] Schedule (work hours, sleep schedule)
+- [ ] Save first immutable `fitness_baselines` snapshot on onboarding completion
+- [ ] Build weight & body measurement quick-log modals + baseline history view
+
+**Exit Criteria:** Onboarding completes smoothly, baseline is preserved without overwriting, and `cm` + `in` toggle works cleanly.
+
+---
+
+### Phase 1.3 — Nutrition & Fast Meal Logging
+- [ ] SQL migration: `food_items`, `food_servings`, `nutrition_targets`, `meal_plans`, `meal_plan_items`, `saved_meals`, `meal_logs`, `meal_log_items` + RLS policies
+- [ ] Curate and seed **150–200 Indian staple foods** (`katori`, `roti`, `piece`, `tbsp`, `cup`, `g` servings)
+- [ ] Build dated `nutrition_targets` setup (so past reports stay accurate when targets change)
+- [ ] Build meal plan creator (Breakfast, Lunch, Snack, Dinner with scheduled times)
+- [ ] Build **fast logging UX**:
+  - [ ] One-tap "Ate planned meal"
+  - [ ] One-tap "Skipped" / "Delayed"
+  - [ ] "Copy yesterday's meal"
+  - [ ] Saved favorite meal combos
+  - [ ] Custom food creator
+- [ ] Build daily calories + macro progress summary (protein, carbs, fat)
+
+**Exit Criteria:** Logging an entire day of Indian meals takes **under 60 seconds**.
+
+---
+
+### Phase 1.4 — Workouts & Gym-to-Home Engine
+- [ ] SQL migration: `exercises`, `exercise_equipment`, `exercise_alternatives`, `workout_plans`, `workout_days`, `workout_exercises`, `workout_sessions`, `exercise_sets` + RLS policies
+- [ ] Curate and seed **60–80 foundational exercises** with `movement_pattern` tags and **3 alternatives per exercise**
+- [ ] Build exercise library page with equipment & muscle-group filters
+- [ ] Build workout plan builder (assign days, sets, reps, rest time)
+- [ ] Build mobile-first **Active Workout Runner** (live rest timer, set/rep/weight/RPE logging, completion flow)
+- [ ] Build instant "Swap Exercise" modal (filters alternatives by Home/Gym equipment)
+- [ ] Build workout history view
+
+**Exit Criteria:** Complete a real workout on your phone and swap exercises cleanly when equipment differs.
+
+---
+
+### Phase 1.5 — Deterministic Adaptive Engine
+- [ ] SQL migration: `recommendations`, `recommendation_actions` + RLS policies
+- [ ] Build pure TypeScript rule engine in `src/modules/adaptive-engine/`:
+  - [ ] Missed / delayed meal handler (asks skipped vs delayed; no doubling/starvation)
+  - [ ] Low protein evening suggestion (diet + allergy aware)
+  - [ ] Short-on-time workout compressor (e.g., 60 → 25 min, prioritizes compounds)
+  - [ ] Equipment-unavailable / Gym-to-Home swapper
+  - [ ] Poor sleep (< 5.5h) advisory check
+  - [ ] Low step count (< 50% evening) short-walk nudge
+  - [ ] 14-day weight plateau summary (never auto-cuts calories)
+- [ ] Write Vitest unit tests covering every rule and safety boundary
+- [ ] Build interactive Adaptive Recommendation Cards (Accept / Dismiss / Edit)
+- [ ] Build Recommendation History page
+
+**Exit Criteria:** Triggering missed breakfast or 25-min workout generates a safe, explainable, one-tap adjustment.
+
+---
+
+### Phase 1.6 — Dashboard, Manual Habits & PWA Launch
+- [ ] SQL migration: `activity_logs`, `sleep_logs`, `hydration_logs`, `daily_summaries` + RLS policies
+- [ ] Build quick-add buttons for **manual steps, sleep duration, water intake, weight**
+- [ ] Build daily completion percentage & streak calculation (in user's local timezone)
+- [ ] Build Dark Dashboard with crisp overview cards + Adaptive Card + upcoming workout + meal schedule
+- [ ] Build Recharts trend views (weight trend, waist trend, weekly steps, protein adherence, workouts)
+- [ ] Add PWA `manifest.json` + icons + mobile bottom nav + desktop sidebar
+- [ ] **Dogfood Milestone:** Deploy and use FitSync daily for **1–2 weeks**; log UX pain points in Backlog below before starting MVP 2
+
+**Exit Criteria:** Stable daily-driver web app installed on your phone home screen.
+
+---
+
+## 3. MVP 2 — Friends, Optional Step Sync & Gemini AI *(Friend Group Rollout)*
+
+### Phase 2.1 — Activity Sync Adapter + Optional Google Health v4
+- [ ] SQL migration: `external_connections` (service-role only)
+- [ ] Build AES-256-GCM encryption helper (`src/lib/crypto.ts`)
+- [ ] Refactor step saving behind `activity_source` adapter (`manual` vs `google_health`)
+- [ ] Build Google OAuth 2.0 connect/callback routes requesting `googlehealth.activity_and_fitness.readonly`
+- [ ] Implement `dailyRollUp` step sync + "Sync Now" button + `/api/cron/step-sync` (secured by `CRON_SECRET`)
+- [ ] Verify manual override precedence (zero double-counting)
+- [ ] Add clear UI notice: *if device steps aren't available in Google Health cloud, manual entry stays active*
+
+### Phase 2.2 — Buddy Connect & Privacy Engine
+- [ ] SQL migration: `buddy_connections`, `buddy_sharing_settings`, `activity_feed`, `reactions` + **strict RLS policies & shared SQL views**
+- [ ] Verify sensitive defaults (`weight`, `waist`, `calories`, `photos` = `false` by default)
+- [ ] Build username search + buddy request flow (with invite email via Gmail SMTP)
+- [ ] Build accept / reject / remove / block controls
+- [ ] Build per-buddy granular sharing permission toggles
+- [ ] Build buddy feed + encouragement reactions
+- [ ] Run 2-account RLS isolation test confirming private fields are inaccessible via direct API queries
+
+### Phase 2.3 — Private Groups, Challenges & Streaks
+- [ ] SQL migration: `groups`, `group_members`, `challenges`, `challenge_participants`, `challenge_progress` + RLS policies
+- [ ] Build private group creation & invite management
+- [ ] Build challenge templates (7-day steps, 30-day workout, weekly consistency)
+- [ ] Build healthy leaderboards (consistency-first, never rewarding extreme deficits)
+- [ ] Build milestone badges & streak celebration UI
+
+### Phase 2.4 — Transformation Photos & Strength Analytics
+- [ ] SQL migration: `progress_photos` + private Supabase Storage bucket `progress-photos` + storage RLS policies
+- [ ] Build photo upload (pose tag + date), short-lived signed URL viewer, and side-by-side comparison timeline
+- [ ] Ensure deleting a photo deletes the actual Storage object (no orphan files)
+- [ ] Build full body measurement charts + strength progression charts per `movement_pattern`
+
+### Phase 2.5 — Gemini AI Coach Layer (Quota-Guarded)
+- [ ] SQL migration: `ai_usage_logs` + RLS policies
+- [ ] Build `src/modules/ai/` with `@google/genai`, Zod structured outputs, strict safety system prompts, and daily user quota guard (`AI_DAILY_USER_LIMIT`)
+- [ ] Feature 1: Natural-language Indian meal parser (*"2 chapati, 1 katori dal, curd"* → editable confirmed macros)
+- [ ] Feature 2: Smart Indian food substitution suggestions
+- [ ] Feature 3: Friendly explanations over deterministic rule-engine recommendations
+- [ ] Test graceful fallback when quota is exceeded or API fails
+
+### Phase 2.6 — Weekly Reports, Digests & Privacy Audit
+- [ ] Build Weekly & Monthly Reports page (avg steps, workouts completed, avg sleep, meal adherence, weight/waist delta)
+- [ ] Build Sunday Weekly Report email template + `/api/cron/weekly-digest` via Gmail SMTP
+- [ ] Build notification preference toggles (opt-in/out)
+- [ ] Build full user data export (JSON) and account deletion flow (including Storage photo purge)
+- [ ] Complete automated RLS privacy & timezone rollover test suite
+
+---
+
+## 4. MVP 3 — Gym / Coach SaaS & Freelance-Ready *(Commercial Release)*
+
+### Phase 3.1 — Multi-Tenancy & Role System
+- [ ] Activate `organizations` (`tenant_id`) scoping across all tenant-aware tables
+- [ ] Enforce role hierarchy: `USER`, `COACH`, `GYM_ADMIN`, `PLATFORM_ADMIN`
+- [ ] Build gym invite-link onboarding flow
+- [ ] Write cross-tenant RLS isolation tests (Gym A cannot view Gym B)
+
+### Phase 3.2 — Coach / Trainer Workspace (`/coach`)
+- [ ] SQL migration: `coach_clients` + RLS policies (respecting client privacy consent)
+- [ ] Build coach dashboard: adherence scores, missed workouts, streak breaks, plateau flags
+- [ ] Build coach-assigned workout & meal plan template pushing
+
+### Phase 3.3 — White-Label Branding & Admin Panel (`/admin`, `/platform`)
+- [ ] SQL migration: `audit_logs`
+- [ ] Per-gym branding settings (logo, name, accent color)
+- [ ] Admin CRUD for global food DB, exercise library, and adaptive rule toggles
+- [ ] Moderation queue & audit log viewer
+
+### Phase 3.4 — Custom Domain, Production Email & PDF Reports
+- [ ] Purchase and attach custom domain in Vercel
+- [ ] Swap SMTP env vars from Gmail → Brevo/Resend (configure SPF/DKIM/DMARC)
+- [ ] Build downloadable branded monthly PDF transformation reports
+
+### Phase 3.5 — Billing, Legal & Production Verification
+- [ ] SQL migration: `subscriptions`
+- [ ] Integrate Razorpay or Stripe for per-gym seat billing
+- [ ] Publish marketing landing page, Privacy Policy, and Terms of Service
+- [ ] Upgrade Supabase to Pro (automated daily backups, no 7-day pausing)
+- [ ] Complete Google OAuth Production Verification (if offering Google Health sync past 100 users)
+
+### Phase 3.6 — Mobile Companion & Scale
+- [ ] Evaluate Capacitor or Expo companion app for native **Android Health Connect / Apple Health** step & sleep sync
+- [ ] Add Web Push notifications for adaptive check-ins
+- [ ] Add regional language support (Hindi, Marathi, etc.)
+
+---
+
+## 5. Seed Data Preparation Tracker
+
+| Dataset | Target Count (MVP 1) | Source Strategy | Status |
+|---|---|---|---|
+| **Indian staple foods** | 150–200 items | Reference IFCT + standard home serving weights (`katori`, `roti`, `tbsp`, `piece`) | Not started |
+| **Core exercises** | 60–80 exercises | Grouped across 8 `movement_pattern` tags, Home + Gym variants | Not started |
+| **Exercise alternatives** | 3 per exercise | Prioritize bodyweight & 5 kg dumbbell swaps for Gym→Home continuity | Not started |
+| **Starter meal templates** | 3–4 plans | Veg, Eggetarian, Non-Veg sample daily templates | Not started |
+| **Starter workout splits** | 3 plans | 3-day full body, 4-day upper/lower (home), 4-day gym split | Not started |
+
+---
+
+## 6. Key Decision Log
+
+| Date | Decision | Rationale |
+|---|---|---|
+| 2026-12-22 | Pivot from Java/Spring Boot to Next.js + Supabase + Vercel | Faster solo shipping, managed Postgres/Auth/Storage, zero-cost initial hosting |
+| 2026-12-22 | Start with personal Gmail SMTP (no domain yet) | Zero upfront cost; abstracted behind mailer adapter for easy swap in MVP 3 |
+| 2026-12-22 | Manual steps default + optional Google Health API v4 | Gmail cannot read steps; Health Connect is on-device only; prevents blocking MVP 1 |
+| 2026-12-22 | Deterministic TS rule engine before Gemini AI | Predictable, testable, safe calorie/volume guardrails; AI layered on top in MVP 2 |
+| 2026-12-22 | Add nullable `organization_id` from Day 1 | Enables clean evolution into gym/trainer freelance SaaS in MVP 3 without schema rewrite |
+| 2026-12-22 | Store canonical metric units (`kg`, `cm`, `ml`, `min`) | Avoids analytics drift when UI mixes `cm` height with `inches` waist |
+| 2026-12-22 | Explicitly defer drag-and-drop dashboard widgets | Low retention gain vs. high UI effort; ship one crisp opinionated dashboard first |
+
+---
+
+## 7. Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| **Logging friction kills daily usage** | High | 1-tap "ate planned", copy yesterday, saved meal combos, AI meal text parser in MVP 2 |
+| **Phone-only steps unavailable in Google Health cloud** | Medium | Manual entry works out of the box; mobile companion wrapper planned for MVP 3.6 |
+| **Gmail SMTP daily cap / spam filtering** | Medium | Fine for personal + friend use; swap to Brevo/Resend + custom domain before gym launch |
+| **Supabase RLS misconfiguration leaks buddy data** | Critical | Deny-by-default RLS policies + automated 2-account privacy tests in Phase 2.2 |
+| **Gemini API cost / quota spike** | Medium | Strict `ai_usage_logs` daily cap per user + graceful fallback to manual/rules |
+| **Supabase free tier pauses after 7 idle days** | Low | Active daily use prevents pausing; upgrade to Pro when onboarding paying gyms |
+| **MVP scope creep** | High | Complete MVP 1 daily dogfooding (1–2 weeks) before writing any MVP 2 social code |
+
+---
+
+## 8. Dogfooding Notes & Future Backlog
+
+*Record UX friction, food DB missing items, and feature ideas here once Phase 1.6 is live.*
+
+- *(Empty — ready for Phase 1.6 feedback)*

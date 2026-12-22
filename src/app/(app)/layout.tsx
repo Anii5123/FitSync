@@ -1,0 +1,47 @@
+import { redirect } from "next/navigation";
+import { LogOut } from "lucide-react";
+import { FitSyncLogo } from "@/components/ui/logo";
+import { signOutAction } from "@/app/(auth)/actions";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  let userEmail: string | null = null;
+
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      redirect("/login");
+    }
+    userEmail = user.email ?? null;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#07111a]">
+      <header className="sticky top-0 z-30 border-b border-[#1e3346] bg-[#07111a]/85 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+          <FitSyncLogo />
+          <div className="flex items-center gap-3">
+            {userEmail && (
+              <span className="hidden text-xs text-slate-400 sm:inline">{userEmail}</span>
+            )}
+            <form action={signOutAction}>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1e3346] bg-[#0d1a26] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-white"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign out
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+    </div>
+  );
+}
