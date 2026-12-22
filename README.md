@@ -5,6 +5,9 @@
 An adaptive personal fitness coaching web platform built with **Next.js (App Router, TypeScript)**, **Supabase (Postgres + Auth + Storage + RLS)**, **Tailwind CSS**, **Gmail SMTP**, and **Gemini AI** (MVP 2).
 
 ## Documentation
+- [`docs/TECHNICAL_DOCS.md`](./docs/TECHNICAL_DOCS.md) — **Engineering reference** (architecture, module map, migrations, env vars, security, deployment & gym handover)
+- [`docs/TROUBLESHOOTING.md`](./docs/TROUBLESHOOTING.md) — **Incident runbook & lessons learned** (root causes + exact fixes)
+- [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Release history mapped to Git commits
 - [`docs/FitSync_Project_Blueprint.pdf`](./docs/FitSync_Project_Blueprint.pdf) — Visual 6-page project blueprint (v3.0)
 - [`docs/BLUEPRINT.md`](./docs/BLUEPRINT.md) — Markdown blueprint reference
 - [`docs/PLANNING.md`](./docs/PLANNING.md) — 3 MVPs × 6 phases execution tracker

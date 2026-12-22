@@ -1,0 +1,21 @@
+# FitSync — Changelog
+
+All notable technical changes are recorded here with their Git commit references.
+
+---
+
+## [MVP 1 + Polish] — 2026-12-22
+
+### Added
+- **`acbd5ee`** — 1-Tap **Today's Mode** (`normal | travel | busy | wfh`) on `/dashboard` & `/coach`, `day-mode.ts` + unit tests, migration `0008_day_mode.sql`.
+- **`225b801`** — **Phase 1.6 (MVP 1 complete):** `activity_logs`, `sleep_logs`, `hydration_logs`, `daily_summaries` (`0006`), daily completion % + consistency streak scoring + tests, Quick Habits Bar, Recharts trend charts (Weight, Waist, Steps, Protein), PWA `manifest.json` & `icon.svg`. Deployed live to Vercel (`https://fitsync-chi-ten.vercel.app`).
+- **`dc82f1f`** — **Phase 1.5:** Deterministic Adaptive Rule Engine (7 safety-first rules + unit tests), `recommendations` & `recommendation_actions` (`0005`), `/coach` UI with Missed Meal Helper & Short-on-Time Workout Compressor.
+- **`4b68d92`** — **Phase 1.4:** Workouts schema (`0004`), 66-exercise seed (`002_exercises.sql`) with Home/Gym equipment tags + 3 ranked swaps per exercise, starter plans, mobile Workout Runner with rest timer, `/workouts` page.
+- **`3fc9713`** — **Phase 1.3:** Nutrition schema (`0003`), 161 Indian staple foods seed (`001_indian_foods.sql`) with household servings (`katori`, `roti`, `piece`, `tbsp`), dated `nutrition_targets`, meal plans, saved combos, custom foods, 1-tap logging at `/nutrition`.
+- **`0385ce2`** — **Phase 1.2:** Onboarding & Baseline schema (`0002`), canonical metric unit & timezone helpers + unit tests, 5-step `/onboarding` wizard, `/progress` tracking page with append-only baseline snapshots, desktop/mobile navigation shell.
+- **`066d82e`** — **Phase 1.1:** Next.js 15 + TypeScript + Tailwind v4 scaffold, Supabase SSR + RLS foundation (`0001`), swap-ready Gmail SMTP adapter, Auth pages, `/api/health`, Vitest setup, `docs/BLUEPRINT.md`, `docs/PLANNING.md`, and `docs/FitSync_Project_Blueprint.pdf`.
+
+### Changed / Fixed
+- **`f24e609`** — **Performance:** Pinned Vercel Functions to Mumbai (`bom1`) via `vercel.json`, deduplicated `getUser()` with React `cache()`, added middleware cookie fast path, added `loading.tsx` skeleton, and lazy-loaded Recharts (`/dashboard` First Load JS: `261 kB → 119 kB`).
+- **`317772d`** — Redirected signup directly to `/login?registered=1`; added `'mixed'` (Veg + Non-Veg days) dietary preference across UI, Coach rules, and DB; added `0007_fix_grants_and_mixed_diet.sql` to fix Supabase `42501 permission denied` errors and make `profiles` UPDATE policy recursion-safe.
+- **`73d56d5`** — Supported Supabase's new `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_SECRET_KEY` names alongside legacy names; fixed `0001` RLS policy declaration order (`42P01`); ignored `pass` in `.gitignore`.
