@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | Phase 1.2 — Onboarding & Fitness Baseline *(code complete; run migration `0002` in Supabase)* |
+| **Active Phase** | Phase 1.3 — Nutrition & Indian Food DB *(code complete; run migration `0003` + seed `001` in Supabase)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -67,17 +67,17 @@
 ---
 
 ### Phase 1.3 — Nutrition & Fast Meal Logging
-- [ ] SQL migration: `food_items`, `food_servings`, `nutrition_targets`, `meal_plans`, `meal_plan_items`, `saved_meals`, `meal_logs`, `meal_log_items` + RLS policies
-- [ ] Curate and seed **150–200 Indian staple foods** (`katori`, `roti`, `piece`, `tbsp`, `cup`, `g` servings)
-- [ ] Build dated `nutrition_targets` setup (so past reports stay accurate when targets change)
-- [ ] Build meal plan creator (Breakfast, Lunch, Snack, Dinner with scheduled times)
-- [ ] Build **fast logging UX**:
-  - [ ] One-tap "Ate planned meal"
-  - [ ] One-tap "Skipped" / "Delayed"
-  - [ ] "Copy yesterday's meal"
-  - [ ] Saved favorite meal combos
-  - [ ] Custom food creator
-- [ ] Build daily calories + macro progress summary (protein, carbs, fat)
+- [x] SQL migration: `food_items`, `food_servings`, `nutrition_targets`, `meal_plans`, `meal_plan_items`, `saved_meals`, `meal_logs`, `meal_log_items` + RLS policies (`0003_phase_1_3_nutrition.sql`)
+- [x] Curate and seed **160+ Indian staple foods** (`supabase/seed/001_indian_foods.sql` with `katori`, `roti`, `piece`, `tbsp`, `cup`, `glass`, `100 g`)
+- [x] Build dated `nutrition_targets` setup (so past reports stay accurate when targets change)
+- [x] Build meal plan creator (Breakfast, Lunch, Snack, Dinner with scheduled times)
+- [x] Build **fast logging UX** (`/nutrition`):
+  - [x] One-tap "Ate planned meal"
+  - [x] One-tap "Skipped" / "Delayed"
+  - [x] "Copy yesterday's meal"
+  - [x] Saved favorite meal combos
+  - [x] Custom food creator
+- [x] Build daily calories + macro progress summary (protein, carbs, fat)
 
 **Exit Criteria:** Logging an entire day of Indian meals takes **under 60 seconds**.
 
