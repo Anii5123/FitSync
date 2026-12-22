@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | Phase 1.1 — Foundation, Auth & Gmail SMTP *(code scaffolded; awaiting Supabase/Gmail keys & live deploy)* |
+| **Active Phase** | Phase 1.2 — Onboarding & Fitness Baseline *(code complete; run migration `0002` in Supabase)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -50,17 +50,17 @@
 ---
 
 ### Phase 1.2 — Onboarding & Fitness Baseline
-- [ ] SQL migration: `fitness_profiles`, `fitness_baselines`, `weight_logs`, `body_measurements`, `fitness_goals` + RLS policies
-- [ ] Build unit conversion utility (`src/lib/units.ts`: `kg ↔ lb`, `cm ↔ in`)
-- [ ] Build timezone-aware date utility (`src/lib/dates.ts` using `profiles.timezone`, default `Asia/Kolkata`)
-- [ ] Build multi-step Onboarding wizard:
-  - [ ] Basic info (name, dob, gender optional, timezone)
-  - [ ] Body stats & goal (height, current weight, target weight, waist, fat loss / gain / recomp / maintenance)
-  - [ ] Equipment & location (home/gym, available gear e.g., 5 kg dumbbells)
-  - [ ] Nutrition preferences (veg/eggetarian/non-veg, allergies)
-  - [ ] Schedule (work hours, sleep schedule)
-- [ ] Save first immutable `fitness_baselines` snapshot on onboarding completion
-- [ ] Build weight & body measurement quick-log modals + baseline history view
+- [x] SQL migration: `fitness_profiles`, `fitness_baselines`, `weight_logs`, `body_measurements`, `fitness_goals` + RLS policies (`0002_phase_1_2_onboarding_baseline.sql`)
+- [x] Build unit conversion utility (`src/lib/units.ts`: `kg ↔ lb`, `cm ↔ in`)
+- [x] Build timezone-aware date utility (`src/lib/dates.ts` using `profiles.timezone`, default `Asia/Kolkata`)
+- [x] Build multi-step Onboarding wizard:
+  - [x] Basic info (name, dob, gender optional, timezone)
+  - [x] Body stats & goal (height, current weight, target weight, waist, fat loss / gain / recomp / maintenance)
+  - [x] Equipment & location (home/gym, available gear e.g., 5 kg dumbbells)
+  - [x] Nutrition preferences (veg/eggetarian/non-veg, allergies)
+  - [x] Schedule (work hours, sleep schedule)
+- [x] Save first immutable `fitness_baselines` snapshot on onboarding completion
+- [x] Build weight & body measurement quick-log modals + baseline history view (`/progress`)
 
 **Exit Criteria:** Onboarding completes smoothly, baseline is preserved without overwriting, and `cm` + `in` toggle works cleanly.
 

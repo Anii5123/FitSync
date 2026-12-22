@@ -1,0 +1,64 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, Scale, UserCog } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const navItems = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/progress", label: "Progress", icon: Scale },
+  { href: "/onboarding", label: "Profile", icon: UserCog },
+];
+
+export function DesktopNav() {
+  const pathname = usePathname();
+  return (
+    <nav className="hidden items-center gap-1 md:flex">
+      {navItems.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href || pathname.startsWith(`${href}/`);
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+              active
+                ? "bg-emerald-500/15 text-emerald-300"
+                : "text-slate-400 hover:bg-[#132433] hover:text-white"
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function MobileBottomNav() {
+  const pathname = usePathname();
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1e3346] bg-[#07111a]/95 px-2 py-2 backdrop-blur md:hidden">
+      <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
+        {navItems.map(({ href, label, icon: Icon }) => {
+          const active = pathname === href || pathname.startsWith(`${href}/`);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "flex flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold transition-colors",
+                active ? "bg-emerald-500/15 text-emerald-300" : "text-slate-400"
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

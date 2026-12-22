@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { FitSyncLogo } from "@/components/ui/logo";
+import { DesktopNav, MobileBottomNav } from "@/components/layout/app-nav";
 import { signOutAction } from "@/app/(auth)/actions";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -21,10 +22,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen bg-[#07111a]">
+    <div className="min-h-screen bg-[#07111a] pb-20 md:pb-8">
       <header className="sticky top-0 z-30 border-b border-[#1e3346] bg-[#07111a]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <FitSyncLogo />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-6">
+            <FitSyncLogo />
+            <DesktopNav />
+          </div>
           <div className="flex items-center gap-3">
             {userEmail && (
               <span className="hidden text-xs text-slate-400 sm:inline">{userEmail}</span>
@@ -41,7 +45,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <MobileBottomNav />
     </div>
   );
 }
