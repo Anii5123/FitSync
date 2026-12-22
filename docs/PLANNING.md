@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | MVP 2 · Phase 2.3 — Private Groups, Challenges & Streaks *(code complete; run migration `0010` in Supabase!)* |
+| **Active Phase** | MVP 2 · Phase 2.4 — Private Progress Photos & Strength Analytics *(code complete; run migration `0011` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -155,10 +155,10 @@
 - [x] Build milestone badges & streak celebrations UI (`/challenges`) + unit tests (`templates.test.ts`)
 
 ### Phase 2.4 — Transformation Photos & Strength Analytics
-- [ ] SQL migration: `progress_photos` + private Supabase Storage bucket `progress-photos` + storage RLS policies
-- [ ] Build photo upload (pose tag + date), short-lived signed URL viewer, and side-by-side comparison timeline
-- [ ] Ensure deleting a photo deletes the actual Storage object (no orphan files)
-- [ ] Build full body measurement charts + strength progression charts per `movement_pattern`
+- [x] SQL migration: `progress_photos` + private Supabase Storage bucket `progress-photos` + owner-only storage RLS policies (`0011_phase_2_4_progress_photos.sql`)
+- [x] Build photo upload (pose tag + date, 5 MB image guard), short-lived 5-min signed URL viewer, and side-by-side comparison timeline (`/progress`)
+- [x] Ensure deleting a photo deletes the actual Storage object first (zero orphan files)
+- [x] Build full body measurement charts + strength progression charts per `movement_pattern` (`analytics.ts` + `analytics.test.ts`)
 
 ### Phase 2.5 — Gemini AI Coach Layer (Quota-Guarded)
 - [ ] SQL migration: `ai_usage_logs` + RLS policies
