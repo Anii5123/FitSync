@@ -38,7 +38,7 @@ export interface AdaptivePlannedExercise {
 export interface AdaptiveContext {
   localDate: string;
   localHour: number;
-  dietType: "vegetarian" | "eggetarian" | "non_vegetarian";
+  dietType: "vegetarian" | "eggetarian" | "non_vegetarian" | "mixed";
   allergies: string[];
   availableEquipment: string[];
   meals: AdaptiveMealState[];

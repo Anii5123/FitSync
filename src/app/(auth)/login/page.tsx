@@ -14,6 +14,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "/dashboard";
   const urlError = searchParams.get("error");
+  const registered = searchParams.get("registered") === "1";
   const displayError = state.error ?? urlError;
 
   return (
@@ -22,6 +23,12 @@ function LoginForm() {
       <p className="mt-1.5 text-sm text-slate-400">
         Sign in to continue your adaptive plan.
       </p>
+
+      {registered && !displayError && (
+        <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-300">
+          Account created! Check your email to verify (if required), then sign in below.
+        </div>
+      )}
 
       {displayError && (
         <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300">

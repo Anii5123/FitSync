@@ -40,9 +40,10 @@ export const EQUIPMENT_OPTIONS = [
 ] as const;
 
 export const DIET_OPTIONS = [
-  { value: "vegetarian", label: "Vegetarian" },
-  { value: "eggetarian", label: "Eggetarian" },
-  { value: "non_vegetarian", label: "Non-Vegetarian" },
+  { value: "mixed", label: "Mixed / Flexible", desc: "Veg & non-veg days each week" },
+  { value: "vegetarian", label: "Vegetarian", desc: "Plant + dairy meals" },
+  { value: "eggetarian", label: "Eggetarian", desc: "Veg + eggs" },
+  { value: "non_vegetarian", label: "Non-Vegetarian", desc: "Includes chicken, fish & eggs" },
 ] as const;
 
 export const ALLERGY_OPTIONS = [
@@ -105,7 +106,7 @@ export const onboardingSchema = z.object({
   workoutLocation: z.enum(["home", "gym", "both"]),
   equipment: z.array(z.string()).default(["bodyweight"]),
 
-  dietType: z.enum(["vegetarian", "eggetarian", "non_vegetarian"]),
+  dietType: z.enum(["vegetarian", "eggetarian", "non_vegetarian", "mixed"]),
   allergies: z.array(z.string()).default([]),
   dietNotes: z.string().max(300).optional().default(""),
 

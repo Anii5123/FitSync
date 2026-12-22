@@ -101,7 +101,7 @@ export async function registerAction(
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
+  const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -117,14 +117,9 @@ export async function registerAction(
     return { error: error.message };
   }
 
-  if (data.session) {
-    redirect("/dashboard");
-  }
-
-  return {
-    success:
-      "Account created! Check your inbox for the verification email sent via FitSync SMTP.",
-  };
+  // Always send newly registered users directly to the login page
+  await supabase.auth.signOut();
+  redirect("/login?registered=1");
 }
 
 export async function forgotPasswordAction(

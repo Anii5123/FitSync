@@ -33,7 +33,7 @@ export function suggestProteinFoods(
 ): ProteinSuggestion[] {
   const allergyText = allergies.join(" ").toLowerCase();
 
-  return PROTEIN_SUGGESTIONS.filter((s) => {
+  const filtered = PROTEIN_SUGGESTIONS.filter((s) => {
     if (dietType === "vegetarian" && s.diet !== "vegetarian") return false;
     if (dietType === "eggetarian" && s.diet === "non_vegetarian") return false;
 
@@ -44,7 +44,18 @@ export function suggestProteinFoods(
     if (allergyText.includes("peanut") && s.tags.includes("peanuts")) return false;
 
     return true;
-  }).slice(0, 3);
+  });
+
+  // For 'mixed' users (veg some days, non-veg some days), give a balanced mix!
+  if (dietType === "mixed") {
+    const veg = filtered.find((s) => s.diet === "vegetarian");
+    const egg = filtered.find((s) => s.diet === "eggetarian");
+    const nonVeg = filtered.find((s) => s.diet === "non_vegetarian");
+    const balanced = [veg, egg, nonVeg].filter((x): x is ProteinSuggestion => Boolean(x));
+    if (balanced.length > 0) return balanced;
+  }
+
+  return filtered.slice(0, 3);
 }
 
 /**

@@ -50,6 +50,14 @@ describe("adaptive rule engine", () => {
     expect(recs.some((r) => r.ruleCode === "LOW_PROTEIN")).toBe(true);
   });
 
+  it("returns a balanced veg + egg + non-veg mix for mixed diet preference", () => {
+    const mixed = suggestProteinFoods("mixed", []);
+    expect(mixed.length).toBe(3);
+    expect(mixed.some((s) => s.diet === "vegetarian")).toBe(true);
+    expect(mixed.some((s) => s.diet === "eggetarian")).toBe(true);
+    expect(mixed.some((s) => s.diet === "non_vegetarian")).toBe(true);
+  });
+
   it("compresses 60-min workout to 25-min prioritizing compound lifts", () => {
     const result = compressWorkoutPlan(
       [

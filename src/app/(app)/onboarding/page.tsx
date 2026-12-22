@@ -83,7 +83,7 @@ export default async function OnboardingPage() {
     equipment: Array.isArray(fitness?.equipment_json)
       ? (fitness.equipment_json as string[])
       : ["bodyweight"],
-    dietType: (fitness?.diet_type as OnboardingInput["dietType"]) ?? "vegetarian",
+    dietType: (fitness?.diet_type as OnboardingInput["dietType"]) ?? "mixed",
     allergies: Array.isArray(fitness?.allergies_json) ? (fitness.allergies_json as string[]) : [],
     dietNotes: fitness?.diet_notes ?? "",
     workStart: workHours.start ?? "09:30",

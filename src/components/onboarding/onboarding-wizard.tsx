@@ -505,20 +505,21 @@ export function OnboardingWizard({ initialValues, isEditing }: OnboardingWizardP
           <div className="space-y-5">
             <div>
               <label className={labelClass}>Dietary preference</label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {DIET_OPTIONS.map((d) => (
                   <button
                     key={d.value}
                     type="button"
                     onClick={() => update("dietType", d.value)}
                     className={cn(
-                      "rounded-xl border px-3 py-3 text-xs font-semibold transition-colors sm:text-sm",
+                      "rounded-xl border p-3 text-left transition-colors",
                       form.dietType === d.value
                         ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
                         : "border-[#1e3346] bg-[#07111a] text-slate-300 hover:border-slate-500"
                     )}
                   >
-                    {d.label}
+                    <p className="text-xs font-semibold text-white sm:text-sm">{d.label}</p>
+                    <p className="mt-0.5 text-[11px] text-slate-400">{d.desc}</p>
                   </button>
                 ))}
               </div>

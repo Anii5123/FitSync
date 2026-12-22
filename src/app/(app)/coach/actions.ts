@@ -160,7 +160,8 @@ export async function evaluateTodayRecommendationsAction(): Promise<CoachActionR
   const recs = evaluateAdaptiveRules({
     localDate,
     localHour,
-    dietType: (fitness?.diet_type as "vegetarian" | "eggetarian" | "non_vegetarian") ?? "vegetarian",
+    dietType:
+      (fitness?.diet_type as "vegetarian" | "eggetarian" | "non_vegetarian" | "mixed") ?? "mixed",
     allergies: Array.isArray(fitness?.allergies_json) ? (fitness.allergies_json as string[]) : [],
     availableEquipment: Array.isArray(fitness?.equipment_json)
       ? (fitness.equipment_json as string[])
