@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
-import { getPublicEnv } from "@/lib/env";
+import { getPublicEnv, getSupabaseSecretKey } from "@/lib/env";
 
 /**
- * Server-only Supabase client with elevated service role access.
+ * Server-only Supabase client with elevated secret / service role access.
  * NEVER import this module into Client Components.
  */
 export function createAdminClient() {
@@ -10,14 +10,14 @@ export function createAdminClient() {
     throw new Error("createAdminClient() must only be called on the server.");
   }
 
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceRoleKey) {
-    throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
+  const secretKey = getSupabaseSecretKey();
+  if (!secretKey) {
+    throw new Error("SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) is not configured.");
   }
 
   const { NEXT_PUBLIC_SUPABASE_URL } = getPublicEnv();
 
-  return createClient(NEXT_PUBLIC_SUPABASE_URL, serviceRoleKey, {
+  return createClient(NEXT_PUBLIC_SUPABASE_URL, secretKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,

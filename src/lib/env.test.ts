@@ -10,12 +10,21 @@ afterEach(() => {
 describe("env helpers", () => {
   it("reports Supabase as unconfigured when env vars are missing", () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     expect(isSupabaseConfigured()).toBe(false);
   });
 
-  it("reports Supabase as configured when URL and anon key are present", () => {
+  it("supports new NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://demo.supabase.co";
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_demo";
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    expect(isSupabaseConfigured()).toBe(true);
+  });
+
+  it("supports legacy NEXT_PUBLIC_SUPABASE_ANON_KEY", () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://demo.supabase.co";
+    delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon-key";
     expect(isSupabaseConfigured()).toBe(true);
   });

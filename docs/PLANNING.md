@@ -20,12 +20,12 @@
 
 ## 1. Pre-Build Setup Checklist
 
-- [ ] Create GitHub repository for `FitSync`
+- [x] Create GitHub repository for `FitSync`
 - [ ] Create free Vercel account and connect GitHub repository
-- [ ] Create free Supabase project (note region closest to India, e.g., Mumbai `ap-south-1`)
+- [x] Create free Supabase project (note region closest to India, e.g., Mumbai `ap-south-1`)
 - [ ] Enable 2FA on personal Gmail account and generate a **16-character App Password**
-- [ ] Store Supabase URL, Anon Key, Service Role Key, and Gmail SMTP creds in local `.env.local` (never commit!)
-- [ ] Generate `TOKEN_ENCRYPTION_KEY` (32-byte random hex) and `CRON_SECRET`
+- [x] Store Supabase URL & keys in local `.env.local` (add Gmail App Password next — never commit!)
+- [x] Generate `TOKEN_ENCRYPTION_KEY` (32-byte random hex) and `CRON_SECRET`
 - [ ] *(Later, before Phase 2.5)* Create Gemini API key in Google AI Studio
 - [ ] *(Optional, Phase 2.1)* Create Google Cloud project + enable Google Health API + OAuth 2.0 Client (Testing mode)
 
@@ -42,7 +42,8 @@
 - [x] Write initial SQL migration: `organizations` (dormant), `profiles`, `user_consents` + RLS policies + auto-profile trigger on signup
 - [x] Build Auth pages: `/login`, `/register`, `/forgot-password`, `/reset-password`
 - [x] Add `/api/health` endpoint
-- [ ] Run migration in Supabase SQL Editor, deploy to Vercel, and verify email signup + password reset on `.vercel.app`
+- [x] Run migration `0001_phase_1_1_foundation.sql` in Supabase SQL Editor
+- [ ] Deploy to Vercel and verify email signup + password reset on `.vercel.app`
 
 **Exit Criteria:** Register a test account, receive real verification email from Gmail SMTP, reset password, and stay logged in on Vercel.
 

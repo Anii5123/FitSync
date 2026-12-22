@@ -59,19 +59,6 @@ create trigger trg_organizations_updated_at
 
 alter table public.organizations enable row level security;
 
--- Personal users have organization_id = null; org members can only view their own org
-drop policy if exists "organizations_select_own" on public.organizations;
-create policy "organizations_select_own"
-  on public.organizations
-  for select
-  using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid()
-        and p.organization_id = organizations.id
-    )
-  );
-
 -- ---------------------------------------------------------------------
 -- 3. Profiles (1:1 extension of auth.users)
 -- ---------------------------------------------------------------------
@@ -99,6 +86,19 @@ create trigger trg_profiles_updated_at
   for each row execute function public.set_updated_at();
 
 alter table public.profiles enable row level security;
+
+-- Personal users have organization_id = null; org members can only view their own org
+drop policy if exists "organizations_select_own" on public.organizations;
+create policy "organizations_select_own"
+  on public.organizations
+  for select
+  using (
+    exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid()
+        and p.organization_id = organizations.id
+    )
+  );
 
 drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own"
