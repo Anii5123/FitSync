@@ -13,7 +13,9 @@ import {
   Utensils,
 } from "lucide-react";
 import { QuickHabitsBar } from "@/components/dashboard/quick-habits-bar";
-import { TrendCharts, type TrendPoint } from "@/components/charts/trend-charts";
+import { LazyTrendCharts } from "@/components/charts/lazy-trend-charts";
+import type { TrendPoint } from "@/components/charts/trend-charts";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dates";
@@ -60,12 +62,10 @@ export default async function DashboardPage() {
   let mealsCompletedCount = 0;
 
   if (configured) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getCurrentUser();
+    const supabase = user ? await createClient() : null;
 
-    if (user) {
+    if (user && supabase) {
       const { data: profile } = await supabase
         .from("profiles")
         .select("full_name, username, timezone, unit_prefs_json, onboarding_done")
@@ -474,7 +474,7 @@ export default async function DashboardPage() {
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
           Transformation &amp; Habit Trends
         </h2>
-        <TrendCharts
+        <LazyTrendCharts
           weightUnit={units.weight}
           circumferenceUnit={units.circumference}
           stepsTarget={stepsTarget}

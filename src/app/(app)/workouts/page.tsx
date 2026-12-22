@@ -5,6 +5,7 @@ import {
   type WorkoutPlanDTO,
   type WorkoutSessionDTO,
 } from "@/components/workouts/workouts-client";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { normalizeUnitPrefs } from "@/lib/units";
@@ -18,12 +19,9 @@ export default async function WorkoutsPage() {
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const supabase = await createClient();
 
   const [
     { data: profile },

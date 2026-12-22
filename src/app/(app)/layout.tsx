@@ -4,17 +4,14 @@ import { LogOut, UserCog } from "lucide-react";
 import { FitSyncLogo } from "@/components/ui/logo";
 import { DesktopNav, MobileBottomNav } from "@/components/layout/app-nav";
 import { signOutAction } from "@/app/(auth)/actions";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   let userEmail: string | null = null;
 
   if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getCurrentUser();
 
     if (!user) {
       redirect("/login");

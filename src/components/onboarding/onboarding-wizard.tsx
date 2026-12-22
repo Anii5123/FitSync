@@ -566,6 +566,12 @@ export function OnboardingWizard({ initialValues, isEditing }: OnboardingWizardP
         {/* STEP 5: SCHEDULE & BASELINE */}
         {step === 5 && (
           <div className="space-y-5">
+            <p className="rounded-xl border border-[#1e3346] bg-[#07111a]/60 px-3.5 py-2.5 text-xs text-slate-400">
+              Treat these as your <strong className="text-slate-200">rough typical routine</strong>{" "}
+              (optional). If work or travel time changes day to day, use the{" "}
+              <strong className="text-emerald-300">Adaptive Coach</strong> to adjust any day in one
+              tap.
+            </p>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <div>
                 <label className={labelClass}>Work start</label>

@@ -15,6 +15,32 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  const pathname = request.nextUrl.pathname;
+  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const isAuthPage = AUTH_PAGES.some((page) => pathname.startsWith(page));
+
+  // Skip remote auth round-trip on public/API routes that don't need middleware gating.
+  if (!isProtected && !isAuthPage) {
+    return supabaseResponse;
+  }
+
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+
+  // Fast path: anonymous visitor hitting a protected page -> redirect immediately with 0 network wait!
+  if (!hasAuthCookie && isProtected) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Fast path: anonymous visitor hitting /login, /register, /forgot-password -> render immediately!
+  if (!hasAuthCookie && isAuthPage) {
+    return supabaseResponse;
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     getSupabasePublicKey()!,
@@ -38,10 +64,6 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const pathname = request.nextUrl.pathname;
-  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-  const isAuthPage = AUTH_PAGES.some((page) => pathname.startsWith(page));
 
   if (!user && isProtected) {
     const loginUrl = request.nextUrl.clone();

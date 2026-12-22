@@ -5,6 +5,7 @@ import {
   type MealLogDTO,
   type PlanItemDTO,
 } from "@/components/nutrition/nutrition-client";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dates";
@@ -24,12 +25,9 @@ export default async function NutritionPage({
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const supabase = await createClient();
 
   const params = await searchParams;
 

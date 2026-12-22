@@ -4,6 +4,7 @@ import {
   type CoachWorkoutDayDTO,
   type RecommendationDTO,
 } from "@/components/coach/coach-client";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { AdaptivePlannedExercise, RuleCode } from "@/modules/adaptive-engine/types";
@@ -17,12 +18,9 @@ export default async function CoachPage() {
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const supabase = await createClient();
 
   const [{ data: recsRaw }, { data: activePlan }] = await Promise.all([
     supabase

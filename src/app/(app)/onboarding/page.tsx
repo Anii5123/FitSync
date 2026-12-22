@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { DEFAULT_TIMEZONE } from "@/lib/dates";
@@ -16,12 +17,9 @@ export default async function OnboardingPage() {
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const supabase = await createClient();
 
   const [{ data: profile }, { data: fitness }, { data: latestWeight }, { data: baseline }] =
     await Promise.all([
