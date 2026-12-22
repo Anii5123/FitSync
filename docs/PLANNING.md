@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | Phase 1.3 — Nutrition & Indian Food DB *(code complete; run migration `0003` + seed `001` in Supabase)* |
+| **Active Phase** | Phase 1.4 — Workouts & Gym-to-Home Engine *(code complete; run migration `0004` + seed `002` in Supabase)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -84,13 +84,13 @@
 ---
 
 ### Phase 1.4 — Workouts & Gym-to-Home Engine
-- [ ] SQL migration: `exercises`, `exercise_equipment`, `exercise_alternatives`, `workout_plans`, `workout_days`, `workout_exercises`, `workout_sessions`, `exercise_sets` + RLS policies
-- [ ] Curate and seed **60–80 foundational exercises** with `movement_pattern` tags and **3 alternatives per exercise**
-- [ ] Build exercise library page with equipment & muscle-group filters
-- [ ] Build workout plan builder (assign days, sets, reps, rest time)
-- [ ] Build mobile-first **Active Workout Runner** (live rest timer, set/rep/weight/RPE logging, completion flow)
-- [ ] Build instant "Swap Exercise" modal (filters alternatives by Home/Gym equipment)
-- [ ] Build workout history view
+- [x] SQL migration: `exercises`, `exercise_equipment`, `exercise_alternatives`, `workout_plans`, `workout_days`, `workout_exercises`, `workout_sessions`, `exercise_sets` + RLS policies (`0004_phase_1_4_workouts.sql`)
+- [x] Curate and seed **66 foundational exercises** (`supabase/seed/002_exercises.sql`) with `movement_pattern` tags and **3 alternatives per exercise**
+- [x] Build exercise library page with equipment & muscle-group filters (`/workouts`)
+- [x] Build workout plan builder + 1-tap starter plans (Home Bodyweight, Home 5 kg Dumbbells, Gym Upper/Lower)
+- [x] Build mobile-first **Active Workout Runner** (live rest timer, set/rep/weight/RPE logging, completion flow)
+- [x] Build instant "Swap Exercise" modal (ranks alternatives by user Home/Gym equipment)
+- [x] Build workout history view
 
 **Exit Criteria:** Complete a real workout on your phone and swap exercises cleanly when equipment differs.
 
