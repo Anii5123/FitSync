@@ -7,6 +7,7 @@ All notable technical changes are recorded here with their Git commit references
 ## [MVP 2 — In Progress]
 
 ### Added
+- **Phase 2.3 — Private Groups, Challenges & Streaks:** `groups`, `group_members`, `challenges`, `challenge_participants`, recursion-safe RLS helpers, `join_group_by_code` & live `get_challenge_leaderboard` RPCs (`0010_phase_2_3_groups_challenges.sql`); `/challenges` UI (active leaderboards, 1-tap healthy templates, custom walk challenge, private groups with invite codes, milestone badges); `templates.ts` + unit tests (31/31 passing).
 - **Phase 2.2 — Buddy Connect & Privacy Engine:** `buddy_connections`, `buddy_sharing_settings` (sensitive defaults strictly `false`), `activity_feed`, `reactions`, auto-seed default sharing trigger, `SECURITY DEFINER` RPCs (`search_buddies`, `get_buddy_shared_progress`, `get_my_buddy_profiles`) in `0009_phase_2_2_buddy_connect.sql`; `/buddies` UI (My Circle, Activity Feed with cheers, Username Search & Gmail SMTP Email Invites); `privacy.ts` + unit tests (28/28 passing).
 
 ---

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
@@ -157,6 +158,12 @@ export function BuddiesClient({
             )}
           </p>
         </div>
+        <Link
+          href="/challenges"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/20"
+        >
+          Groups &amp; Challenges →
+        </Link>
       </div>
 
       {toast && (

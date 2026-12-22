@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | MVP 2 · Phase 2.2 — Buddy Connect & Privacy Engine *(code complete; run migration `0009` in Supabase!)* |
+| **Active Phase** | MVP 2 · Phase 2.3 — Private Groups, Challenges & Streaks *(code complete; run migration `0010` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -148,11 +148,11 @@
 - [ ] Run 2-account RLS isolation test confirming private fields are inaccessible via direct API queries
 
 ### Phase 2.3 — Private Groups, Challenges & Streaks
-- [ ] SQL migration: `groups`, `group_members`, `challenges`, `challenge_participants`, `challenge_progress` + RLS policies
-- [ ] Build private group creation & invite management
-- [ ] Build challenge templates (7-day steps, 30-day workout, weekly consistency)
-- [ ] Build healthy leaderboards (consistency-first, never rewarding extreme deficits)
-- [ ] Build milestone badges & streak celebration UI
+- [x] SQL migration: `groups`, `group_members`, `challenges`, `challenge_participants` + recursion-safe RLS & live leaderboard RPC (`0010_phase_2_3_groups_challenges.sql`)
+- [x] Build private group creation & 8-char invite-code join flow
+- [x] Build healthy challenge templates (7-day 50K steps, 30-day training, 7-day consistency) + custom steps challenge
+- [x] Build privacy-safe live leaderboards (consistency-first, never exposing weight/waist/calories)
+- [x] Build milestone badges & streak celebrations UI (`/challenges`) + unit tests (`templates.test.ts`)
 
 ### Phase 2.4 — Transformation Photos & Strength Analytics
 - [ ] SQL migration: `progress_photos` + private Supabase Storage bucket `progress-photos` + storage RLS policies
