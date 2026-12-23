@@ -152,6 +152,7 @@ Run strictly in this order inside **Supabase → SQL Editor** for any fresh envi
 | 20 | `supabase/migrations/0018_phase_3_2_coach_workspace.sql` | `coach_clients` (consent flags default OFF), `coach_plan_assignments` (approval inbox), privacy-safe `get_coach_client_metrics()` RPC |
 | 21 | `supabase/migrations/0019_phase_3_3_branding_admin.sql` | Immutable `audit_logs`, global `adaptive_rule_settings` toggles, `PLATFORM_ADMIN` global food/exercise catalog RLS |
 | 22 | `supabase/migrations/0020_phase_3_5_subscriptions.sql` | Seat-based gym `subscriptions` billing table (read own org admin; writes strictly `PLATFORM_ADMIN` / `service_role`) |
+| 23 | `supabase/migrations/0021_mvp3_critical_and_high_fixes.sql` | Column-level consent guard trigger on `coach_clients`, blocks silent org switching in `accept_org_invite()`, ends stale coach links on `remove_org_member()`, per-client timezone in `get_coach_client_metrics()` |
 
 > **Important Postgres Rule for Future Migrations:** Always include **both** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` + policies **AND** explicit `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ... TO authenticated;` (omit `UPDATE`/`DELETE` for append-only tables).
 
@@ -210,7 +211,7 @@ In **Vercel → Project `fitsync` → Deployments**, select the previous known-g
 ## 8. Handover / Freelance Gym Deployment Checklist
 To spin up an isolated instance for a paying gym client:
 1. Create a new Supabase project (`ap-south-1`).
-2. Run migrations `0001` → `0020` and seeds `001` → `002` in order.
+2. Run migrations `0001` → `0021` and seeds `001` → `002` in order.
 3. Configure custom SMTP (Brevo/Resend with client domain SPF/DKIM/DMARC) in Supabase Auth & Vercel.
 4. Fork/deploy repo to Vercel (`bom1`) with the client's env vars + custom domain.
 5. Set Supabase **Auth → URL Configuration** Site URL & Redirect URLs to the client's domain.

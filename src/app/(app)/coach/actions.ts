@@ -54,6 +54,7 @@ export async function evaluateTodayRecommendationsAction(): Promise<CoachActionR
     { data: activePlan },
     { data: activityRow },
     { data: sleepRow },
+    { data: ruleSettings },
   ] = await Promise.all([
     supabase
       .from("fitness_profiles")
@@ -106,6 +107,7 @@ export async function evaluateTodayRecommendationsAction(): Promise<CoachActionR
       .eq("user_id", user.id)
       .eq("sleep_date", localDate)
       .maybeSingle(),
+    supabase.from("adaptive_rule_settings").select("rule_code, enabled"),
   ]);
 
   const meals: AdaptiveMealState[] = (logsRaw ?? []).map((l) => ({
@@ -180,8 +182,16 @@ export async function evaluateTodayRecommendationsAction(): Promise<CoachActionR
     plannedWorkoutMinutes: firstDay ? Number(firstDay.estimated_minutes) : undefined,
   });
 
+  const disabledRules = new Set(
+    (ruleSettings ?? [])
+      .filter((rs) => rs.enabled === false)
+      .map((rs) => String(rs.rule_code))
+  );
+
   const existingCodesToday = new Set((existingRecs ?? []).map((r) => r.rule_code));
-  const fresh = recs.filter((r) => !existingCodesToday.has(r.ruleCode));
+  const fresh = recs.filter(
+    (r) => !existingCodesToday.has(r.ruleCode) && !disabledRules.has(r.ruleCode)
+  );
 
   if (fresh.length === 0) {
     revalidatePath("/coach");

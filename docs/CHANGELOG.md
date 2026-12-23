@@ -6,6 +6,9 @@ All notable technical changes are recorded here with their Git commit references
 
 ## [MVP 3 — Complete]
 
+### Security
+- **MVP 3 Critical & High Audit Hardening (`0021_mvp3_critical_and_high_fixes.sql`):** Added column-level `BEFORE UPDATE` guard trigger on `coach_clients` (blocks coaches/admins from force-enabling `share_weight`/`share_meals` and blocks clients from mutating `status`/`notes`/IDs; allows staff to revoke consent only when ending an assignment); blocked silent cross-org switching in `accept_org_invite()`; ended stale `coach_clients` links & cleared consent flags in `remove_org_member()`; switched `get_coach_client_metrics()` to per-client `profiles.timezone`; wired `adaptive_rule_settings` toggles into `evaluateTodayRecommendationsAction()`.
+
 ### Added
 - **Phases 3.4, 3.5 & 3.6 — White-Label PDF Reports, Billing Schema, Legal/Landing, PWA & i18n:** `0020_phase_3_5_subscriptions.sql` (strict admin/webhook-only gym seat billing schema); branded print-only white-label letterhead on `/reports`; upgraded SaaS marketing landing page (`/`) with Gym Starter / Pro tiers; `/privacy` (Google Health Limited Use policy) & `/terms`; installable PWA service worker (`public/sw.js` + `ServiceWorkerRegister`); lightweight `en`/`hi`/`mr` dictionary foundation (`src/lib/i18n.ts` + tests); handover docs (`docs/CUSTOM_DOMAIN_SMTP.md`, `docs/MOBILE_COMPANION.md`).
 - **Phase 3.3 — White-Label Branding & Admin Panel (`/admin`):** `0019_phase_3_3_branding_admin.sql` (immutable `audit_logs`, `adaptive_rule_settings` seeded with all 7 rules, `PLATFORM_ADMIN` global food/exercise RLS); branding validator & tests (`src/modules/tenant/branding{.test,}.ts`); `/admin` console (Branding, Adaptive Rules, Global Catalog, Audit Logs); live white-label org logo/name/accent badge in sidebar + middleware `"/admin"`.
