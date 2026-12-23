@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { QuickHabitsBar } from "@/components/dashboard/quick-habits-bar";
 import { DayModeSelector } from "@/components/dashboard/day-mode-selector";
+import { CompletionRing } from "@/components/dashboard/completion-ring";
 import { LazyTrendCharts } from "@/components/charts/lazy-trend-charts";
 import type { TrendPoint } from "@/components/charts/trend-charts";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -299,22 +300,29 @@ export default async function DashboardPage() {
   }
 
   const sleepHrs = sleepMinutes > 0 ? Number((sleepMinutes / 60).toFixed(1)) : 0;
+  const calPct = Math.min(100, Math.round((caloriesIn / Math.max(1, caloriesTarget)) * 100));
+  const proPct = Math.min(100, Math.round((proteinIn / Math.max(1, proteinTarget)) * 100));
+  const stepPct = Math.min(100, Math.round((stepsToday / Math.max(1, stepsTarget)) * 100));
+  const waterPct = Math.min(100, Math.round((waterMl / 2500) * 100));
 
   return (
     <div className="space-y-6">
       {/* Hero Summary */}
-      <section className="rounded-2xl border border-[#1e3346] bg-gradient-to-br from-[#0d1a26] to-[#0a2322] p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
+      <section className="relative overflow-hidden rounded-3xl border border-[#1e3346] bg-gradient-to-br from-[#0d1f2d] via-[#0d1a26] to-[#082221] p-6 shadow-xl shadow-black/25">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-10 h-44 w-44 rounded-full bg-cyan-500/10 blur-3xl" />
+
+        <div className="relative flex flex-wrap items-center justify-between gap-6">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold text-emerald-300">
-                <CheckCircle2 className="h-3.5 w-3.5" /> MVP 2 Complete
+                <CheckCircle2 className="h-3.5 w-3.5" /> FitSync Live
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-300">
                 <Flame className="h-3.5 w-3.5" /> {streak}-day streak
               </span>
             </div>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               Welcome, {displayName}
             </h1>
             <p className="mt-1 text-sm text-slate-300">
@@ -322,24 +330,35 @@ export default async function DashboardPage() {
                 ? `Goal: ${goalLabel} · ${workoutsPerWeek} workouts/week · ${timezone}`
                 : "Complete your 2-minute onboarding to lock your starting fitness baseline."}
             </p>
-          </div>
 
-          <div className="flex flex-col items-end">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Today&apos;s Completion
-            </p>
-            <p className="text-4xl font-extrabold text-emerald-400">{completionPct}%</p>
-            <div className="mt-1.5 h-2 w-40 overflow-hidden rounded-full bg-[#07111a]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all"
-                style={{ width: `${completionPct}%` }}
-              />
+            {/* Quick Action Pills */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link
+                href="/nutrition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition-colors hover:bg-emerald-400"
+              >
+                <Utensils className="h-3.5 w-3.5" /> Log Meal
+              </Link>
+              <Link
+                href="/workouts"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#1e3346] bg-[#07111a]/80 px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-emerald-500/40 hover:text-white"
+              >
+                <Dumbbell className="h-3.5 w-3.5 text-emerald-400" /> Workouts
+              </Link>
+              <Link
+                href="/coach"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#1e3346] bg-[#07111a]/80 px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-500/40 hover:text-white"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-cyan-400" /> Coach
+              </Link>
             </div>
           </div>
+
+          <CompletionRing value={completionPct} />
         </div>
 
         {!onboardingDone && (
-          <div className="mt-5">
+          <div className="relative mt-5">
             <Link
               href="/onboarding"
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
@@ -377,105 +396,132 @@ export default async function DashboardPage() {
 
       {/* Daily KPI Grid */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Link
-          href="/progress"
-          className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-4 transition-colors hover:border-emerald-500/40"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <Link href="/progress" className="fs-card fs-card-hover rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Weight</span>
-            <Scale className="h-4 w-4 text-emerald-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-400">
+              <Scale className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-white">
             {latestWeightKg !== null ? formatWeight(latestWeightKg, units.weight) : "—"}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-500">
             Target: {targetWeightKg !== null ? formatWeight(targetWeightKg, units.weight) : "—"}
           </p>
         </Link>
 
-        <Link
-          href="/nutrition"
-          className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-4 transition-colors hover:border-emerald-500/40"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <Link href="/nutrition" className="fs-card fs-card-hover rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Calories</span>
-            <Utensils className="h-4 w-4 text-amber-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/12 text-amber-400">
+              <Utensils className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">{caloriesIn}</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">of {caloriesTarget} kcal · {mealsCompletedCount} meals</p>
+          <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-white">{caloriesIn}</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            of {caloriesTarget} kcal · {mealsCompletedCount} meals
+          </p>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#07111a]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all"
+              style={{ width: `${calPct}%` }}
+            />
+          </div>
         </Link>
 
-        <Link
-          href="/nutrition"
-          className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-4 transition-colors hover:border-cyan-500/40"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <Link href="/nutrition" className="fs-card fs-card-hover rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Protein</span>
-            <Sparkles className="h-4 w-4 text-cyan-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/12 text-cyan-400">
+              <Sparkles className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">{proteinIn}g</p>
+          <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-white">{proteinIn}g</p>
           <p className="mt-0.5 text-[11px] text-slate-500">target {proteinTarget}g</p>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#07111a]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 transition-all"
+              style={{ width: `${proPct}%` }}
+            />
+          </div>
         </Link>
 
-        <Link
-          href="/workouts"
-          className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-4 transition-colors hover:border-emerald-500/40"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <Link href="/workouts" className="fs-card fs-card-hover rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Workout</span>
-            <Dumbbell className="h-4 w-4 text-emerald-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-400">
+              <Dumbbell className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2.5 text-2xl font-extrabold text-white">
             {workoutDoneToday ? "Done ✓" : "Planned"}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+          <p className="mt-1 truncate text-[11px] text-slate-500">
             {upcomingWorkoutName ?? "Pick a starter plan"}
           </p>
         </Link>
 
-        <div className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <div className="fs-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Steps</span>
-            <Footprints className="h-4 w-4 text-emerald-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-400">
+              <Footprints className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-white">
             {stepsToday.toLocaleString()}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">target {stepsTarget.toLocaleString()}</p>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#07111a]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all"
+              style={{ width: `${stepPct}%` }}
+            />
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <div className="fs-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Water</span>
-            <Droplets className="h-4 w-4 text-cyan-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/12 text-cyan-400">
+              <Droplets className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">{waterMl} ml</p>
+          <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-white">{waterMl} ml</p>
           <p className="mt-0.5 text-[11px] text-slate-500">target 2,500 ml</p>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#07111a]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all"
+              style={{ width: `${waterPct}%` }}
+            />
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <div className="fs-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Sleep</span>
-            <Moon className="h-4 w-4 text-purple-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/12 text-purple-400">
+              <Moon className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-white">
             {sleepHrs > 0 ? `${sleepHrs}h` : "—"}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">last night</p>
+          <p className="mt-1 text-[11px] text-slate-500">last night</p>
         </div>
 
-        <Link
-          href="/progress"
-          className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-4 transition-colors hover:border-cyan-500/40"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <Link href="/progress" className="fs-card fs-card-hover rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Waist</span>
-            <Ruler className="h-4 w-4 text-cyan-400" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-500/12 text-teal-400">
+              <Ruler className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2.5 text-2xl font-extrabold tabular-nums text-white">
             {latestWaistCm !== null ? formatLength(latestWaistCm, units.circumference) : "—"}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">update in Progress</p>
+          <p className="mt-1 text-[11px] text-slate-500">update in Progress</p>
         </Link>
       </section>
 

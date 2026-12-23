@@ -112,9 +112,9 @@ export function AppShell({
   const initials = getInitials(displayName, userEmail);
 
   return (
-    <div className="flex min-h-screen w-full bg-[#07111a] text-slate-100">
+    <div className="flex min-h-screen w-full text-slate-100">
       {/* ─── Desktop Fixed Left Sidebar (lg+) ─────────────────────── */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-[#1e3346] lg:bg-[#091520] print:hidden">
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-[#1e3346]/80 lg:bg-[#091520]/90 lg:backdrop-blur-md print:hidden">
         <div className="flex h-16 items-center border-b border-[#1e3346]/70 px-5">
           {orgBrand ? (
             <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
@@ -217,7 +217,7 @@ export function AppShell({
       {/* ─── Main Column (Topbar + Content + Mobile Bottom Nav) ───── */}
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         {/* Slim Sticky Top Header */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#1e3346] bg-[#07111a]/90 px-4 backdrop-blur sm:px-6 lg:h-16 lg:px-8 print:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#1e3346]/80 bg-[#07111a]/75 px-4 backdrop-blur-md sm:px-6 lg:h-16 lg:px-8 print:hidden">
           {/* Mobile / Tablet: Brand Logo */}
           <div className="flex items-center gap-3 lg:hidden">
             {orgBrand ? (
