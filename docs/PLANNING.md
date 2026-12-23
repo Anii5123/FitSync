@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | MVP 2 · Phase 2.4 — Private Progress Photos & Strength Analytics *(code complete; run migration `0011` in Supabase!)* |
+| **Active Phase** | MVP 2 · Phase 2.5 — Gemini AI Coach Layer *(code complete; run migration `0012` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -161,12 +161,12 @@
 - [x] Build full body measurement charts + strength progression charts per `movement_pattern` (`analytics.ts` + `analytics.test.ts`)
 
 ### Phase 2.5 — Gemini AI Coach Layer (Quota-Guarded)
-- [ ] SQL migration: `ai_usage_logs` + RLS policies
-- [ ] Build `src/modules/ai/` with `@google/genai`, Zod structured outputs, strict safety system prompts, and daily user quota guard (`AI_DAILY_USER_LIMIT`)
-- [ ] Feature 1: Natural-language Indian meal parser (*"2 chapati, 1 katori dal, curd"* → editable confirmed macros)
-- [ ] Feature 2: Smart Indian food substitution suggestions
-- [ ] Feature 3: Friendly explanations over deterministic rule-engine recommendations
-- [ ] Test graceful fallback when quota is exceeded or API fails
+- [x] SQL migration: `ai_usage_logs` + RLS policies + explicit grants (`0012_phase_2_5_ai_usage_logs.sql`)
+- [x] Build `src/modules/ai/` with zero-bloat Gemini REST client, Zod structured outputs, strict safety system prompts, and daily user quota guard (`AI_DAILY_USER_LIMIT`) + unit tests (`quota.test.ts`)
+- [x] Feature 1: Natural-language Indian meal parser (*"2 chapati, 1 katori dal, curd"* → editable confirmed macros inside `/nutrition`)
+- [x] Feature 2: Smart Indian food substitution suggestions (diet + allergy aware)
+- [x] Feature 3: Friendly AI coaching explanations over deterministic rule-engine cards (`Explain` button on `/coach`)
+- [x] Graceful fallback when quota is exceeded or API fails (manual logging & rules stay active)
 
 ### Phase 2.6 — Weekly Reports, Digests & Privacy Audit
 - [ ] Build Weekly & Monthly Reports page (avg steps, workouts completed, avg sleep, meal adherence, weight/waist delta)

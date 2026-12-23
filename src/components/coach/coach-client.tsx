@@ -21,6 +21,7 @@ import {
   startAdaptedShortWorkoutAction,
   type CoachActionResult,
 } from "@/app/(app)/coach/actions";
+import { explainRecommendationAction } from "@/app/(app)/ai/actions";
 import { cn } from "@/lib/utils";
 import { DayModeSelector } from "@/components/dashboard/day-mode-selector";
 import { getDayModeConfig, type DayMode } from "@/modules/habits/day-mode";
@@ -69,6 +70,9 @@ export function CoachClient({
 }: CoachClientProps) {
   const router = useRouter();
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [aiExplanations, setAiExplanations] = useState<
+    Record<string, { friendly: string; tip: string }>
+  >({});
   const [isPending, startTransition] = useTransition();
 
   // Interactive Missed Meal Simulator
@@ -220,9 +224,19 @@ export function CoachClient({
                         </Link>
                       </p>
                     )}
+
+                    {aiExplanations[rec.id] && (
+                      <div className="mt-3 rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-3 text-[11px] text-cyan-100">
+                        <p className="font-bold text-cyan-300">✨ AI Coach Note</p>
+                        <p className="mt-1">{aiExplanations[rec.id].friendly}</p>
+                        <p className="mt-1 text-emerald-300">
+                          Tip: {aiExplanations[rec.id].tip}
+                        </p>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="mt-4 flex gap-2">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       type="button"
                       disabled={isPending}
@@ -246,6 +260,25 @@ export function CoachClient({
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1e3346] py-2 text-xs font-semibold text-slate-300 hover:border-slate-500"
                     >
                       Dismiss
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() =>
+                        startTransition(async () => {
+                          const res = await explainRecommendationAction(rec.id);
+                          if (res.error) setToast({ type: "err", text: res.error });
+                          else if (res.friendly && res.tip) {
+                            setAiExplanations((prev) => ({
+                              ...prev,
+                              [rec.id]: { friendly: res.friendly!, tip: res.tip! },
+                            }));
+                          }
+                        })
+                      }
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                    >
+                      <Sparkles className="h-3 w-3" /> Explain
                     </button>
                   </div>
                 </div>

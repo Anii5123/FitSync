@@ -5,6 +5,8 @@ import {
   type MealLogDTO,
   type PlanItemDTO,
 } from "@/components/nutrition/nutrition-client";
+import { AiMealParserPanel } from "@/components/nutrition/ai-meal-parser";
+import { getAiDailyLimit } from "@/modules/ai/quota";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -59,6 +61,7 @@ export default async function NutritionPage({
     { data: logsRaw },
     { data: planRow },
     { data: combosRaw },
+    { count: aiUsedToday },
   ] = await Promise.all([
     supabase
       .from("nutrition_targets")
@@ -94,6 +97,11 @@ export default async function NutritionPage({
       .select("id, name, meal_type, total_calories, total_protein_g")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("ai_usage_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("local_date", today),
   ]);
 
   let planItems: PlanItemDTO[] = [];
@@ -186,23 +194,33 @@ export default async function NutritionPage({
       }
     : fallbackTargets;
 
+  const aiLimit = getAiDailyLimit();
+  const aiRemaining = Math.max(0, aiLimit - (aiUsedToday ?? 0));
+
   return (
-    <NutritionClient
-      selectedDate={selectedDate}
-      today={today}
-      targets={targets}
-      hasSavedTarget={Boolean(targetRow)}
-      foods={foods}
-      mealLogs={mealLogs}
-      planItems={planItems}
-      savedCombos={(combosRaw ?? []).map((c) => ({
-        id: c.id,
-        name: c.name,
-        meal_type: c.meal_type as MealType,
-        total_calories: Number(c.total_calories),
-        total_protein_g: Number(c.total_protein_g),
-      }))}
-      userDietType={fitness?.diet_type ?? "vegetarian"}
-    />
+    <div className="space-y-5">
+      <AiMealParserPanel
+        selectedDate={selectedDate}
+        initialRemaining={aiRemaining}
+        dailyLimit={aiLimit}
+      />
+      <NutritionClient
+        selectedDate={selectedDate}
+        today={today}
+        targets={targets}
+        hasSavedTarget={Boolean(targetRow)}
+        foods={foods}
+        mealLogs={mealLogs}
+        planItems={planItems}
+        savedCombos={(combosRaw ?? []).map((c) => ({
+          id: c.id,
+          name: c.name,
+          meal_type: c.meal_type as MealType,
+          total_calories: Number(c.total_calories),
+          total_protein_g: Number(c.total_protein_g),
+        }))}
+        userDietType={fitness?.diet_type ?? "mixed"}
+      />
+    </div>
   );
 }

@@ -143,6 +143,7 @@ Run strictly in this order inside **Supabase → SQL Editor** for any fresh envi
 | 11 | `supabase/migrations/0009_phase_2_2_buddy_connect.sql` | `buddy_connections`, `buddy_sharing_settings`, `activity_feed`, `reactions`, auto-seed default privacy trigger, `SECURITY DEFINER` RPCs (`search_buddies`, `get_buddy_shared_progress`, `get_my_buddy_profiles`) |
 | 12 | `supabase/migrations/0010_phase_2_3_groups_challenges.sql` | `groups`, `group_members`, `challenges`, `challenge_participants`, recursion-safe helpers (`is_group_member`, `can_view_challenge`), `join_group_by_code` & live `get_challenge_leaderboard` RPCs |
 | 13 | `supabase/migrations/0011_phase_2_4_progress_photos.sql` | `progress_photos` table + private `progress-photos` Supabase Storage bucket (5 MB DB limit; 4 MB app limit for Vercel payload safety, images only) + owner-only storage RLS policies |
+| 14 | `supabase/migrations/0012_phase_2_5_ai_usage_logs.sql` | `ai_usage_logs` table + RLS + grants for per-user daily Gemini API quota enforcement |
 
 > **Important Postgres Rule for Future Migrations:** Always include **both** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` + policies **AND** explicit `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ... TO authenticated;` (omit `UPDATE`/`DELETE` for append-only tables).
 
