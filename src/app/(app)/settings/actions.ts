@@ -140,15 +140,17 @@ export async function deleteAccountAction(confirmation: string): Promise<{ error
 
   const admin = createAdminClient();
 
-  // 1. Purge all private progress photos in Supabase Storage under {user.id}/
+  // 1. Purge ALL private progress photos in Supabase Storage under {user.id}/ (paginated)
   try {
-    const { data: files } = await admin.storage
-      .from("progress-photos")
-      .list(user.id, { limit: 1000 });
+    while (true) {
+      const { data: files } = await admin.storage
+        .from("progress-photos")
+        .list(user.id, { limit: 100 });
 
-    if (files && files.length > 0) {
+      if (!files || files.length === 0) break;
       const paths = files.map((f) => `${user.id}/${f.name}`);
       await admin.storage.from("progress-photos").remove(paths);
+      if (files.length < 100) break;
     }
   } catch {
     // Bucket might not exist yet if 0011 wasn't run; safe to proceed with auth delete.

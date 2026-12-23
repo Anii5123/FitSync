@@ -252,6 +252,13 @@ Return JSON strictly matching:
       remaining: Math.max(0, ctx.quota.remaining - 1),
     };
   } catch (err) {
+    await ctx.supabase.from("ai_usage_logs").insert({
+      user_id: ctx.user.id,
+      local_date: ctx.localDate,
+      endpoint: "swap_food",
+      tokens_used: 0,
+      success: false,
+    });
     return { error: err instanceof Error ? err.message : "Could not generate swaps." };
   }
 }
@@ -297,7 +304,13 @@ Return JSON strictly matching:
 
     await ctx.supabase
       .from("recommendations")
-      .update({ origin: "ai_explained" })
+      .update({
+        origin: "ai_explained",
+        ai_explanation_json: {
+          friendly: result.data.friendly_explanation,
+          tip: result.data.quick_tip,
+        },
+      })
       .eq("id", rec.id)
       .eq("user_id", ctx.user.id);
 
@@ -308,6 +321,13 @@ Return JSON strictly matching:
       remaining: Math.max(0, ctx.quota.remaining - 1),
     };
   } catch (err) {
+    await ctx.supabase.from("ai_usage_logs").insert({
+      user_id: ctx.user.id,
+      local_date: ctx.localDate,
+      endpoint: "explain_rec",
+      tokens_used: 0,
+      success: false,
+    });
     return { error: err instanceof Error ? err.message : "Could not explain with AI." };
   }
 }

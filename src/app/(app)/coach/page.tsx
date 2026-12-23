@@ -29,7 +29,7 @@ export default async function CoachPage() {
     supabase
       .from("recommendations")
       .select(
-        "id, local_date, rule_code, trigger_summary, explanation, proposed_action_json, status, origin, created_at"
+        "id, local_date, rule_code, trigger_summary, explanation, proposed_action_json, ai_explanation_json, status, origin, created_at"
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
@@ -66,6 +66,8 @@ export default async function CoachPage() {
     trigger_summary: r.trigger_summary,
     explanation: r.explanation,
     proposed_action_json: (r.proposed_action_json ?? {}) as Record<string, unknown>,
+    ai_explanation_json: (r as { ai_explanation_json?: { friendly?: string; tip?: string } | null })
+      .ai_explanation_json ?? null,
     status: r.status as RecommendationDTO["status"],
     origin: r.origin,
     created_at: r.created_at,

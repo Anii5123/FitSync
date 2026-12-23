@@ -42,16 +42,21 @@ async function runWeeklyDigest(request: Request) {
     return NextResponse.json({ error: profErr.message }, { status: 500 });
   }
 
-  const { data: authUsersData, error: usersErr } = await admin.auth.admin.listUsers({
-    perPage: 1000,
-  });
-  if (usersErr) {
-    return NextResponse.json({ error: usersErr.message }, { status: 500 });
-  }
-
   const emailById = new Map<string, string>();
-  for (const u of authUsersData.users) {
-    if (u.email) emailById.set(u.id, u.email);
+  let page = 1;
+  while (true) {
+    const { data: authUsersData, error: usersErr } = await admin.auth.admin.listUsers({
+      page,
+      perPage: 200,
+    });
+    if (usersErr) {
+      return NextResponse.json({ error: usersErr.message }, { status: 500 });
+    }
+    for (const u of authUsersData.users) {
+      if (u.email) emailById.set(u.id, u.email);
+    }
+    if (authUsersData.users.length < 200) break;
+    page += 1;
   }
 
   let sent = 0;
@@ -75,15 +80,16 @@ async function runWeeklyDigest(request: Request) {
     const endDate = getLocalDateString(new Date(), tz);
     const weekStart = shiftDateString(endDate, -6);
 
-    // Idempotency guard: skip if digest already recorded for this user + weekStart
+    // Idempotency guard: skip only if already SENT for this user + weekStart.
+    // Failed sends can be retried once SMTP recovers.
     const { data: existing } = await admin
       .from("digest_logs")
-      .select("id")
+      .select("id, status")
       .eq("user_id", p.id)
       .eq("week_start", weekStart)
       .maybeSingle();
 
-    if (existing) {
+    if (existing?.status === "sent") {
       skipped += 1;
       continue;
     }
@@ -117,22 +123,31 @@ async function runWeeklyDigest(request: Request) {
         text: rendered.text,
       });
 
-      await admin.from("digest_logs").insert({
-        user_id: p.id,
-        week_start: weekStart,
-        week_end: endDate,
-        status: "sent",
-      });
+      await admin.from("digest_logs").upsert(
+        {
+          user_id: p.id,
+          week_start: weekStart,
+          week_end: endDate,
+          status: "sent",
+          error_text: "",
+          sent_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,week_start" }
+      );
       sent += 1;
     } catch (err) {
       const msg = err instanceof Error ? err.message.slice(0, 300) : "Unknown error";
-      await admin.from("digest_logs").insert({
-        user_id: p.id,
-        week_start: weekStart,
-        week_end: endDate,
-        status: "failed",
-        error_text: msg,
-      });
+      await admin.from("digest_logs").upsert(
+        {
+          user_id: p.id,
+          week_start: weekStart,
+          week_end: endDate,
+          status: "failed",
+          error_text: msg,
+          sent_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,week_start" }
+      );
       failed += 1;
     }
   }

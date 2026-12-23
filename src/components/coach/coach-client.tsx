@@ -35,6 +35,7 @@ export interface RecommendationDTO {
   trigger_summary: string;
   explanation: string;
   proposed_action_json: Record<string, unknown>;
+  ai_explanation_json?: { friendly?: string; tip?: string } | null;
   status: "pending" | "accepted" | "dismissed";
   origin: string;
   created_at: string;
@@ -72,7 +73,18 @@ export function CoachClient({
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [aiExplanations, setAiExplanations] = useState<
     Record<string, { friendly: string; tip: string }>
-  >({});
+  >(() => {
+    const seeded: Record<string, { friendly: string; tip: string }> = {};
+    for (const r of recommendations) {
+      if (r.ai_explanation_json?.friendly && r.ai_explanation_json?.tip) {
+        seeded[r.id] = {
+          friendly: r.ai_explanation_json.friendly,
+          tip: r.ai_explanation_json.tip,
+        };
+      }
+    }
+    return seeded;
+  });
   const [isPending, startTransition] = useTransition();
 
   // Interactive Missed Meal Simulator
