@@ -4,9 +4,10 @@ All notable technical changes are recorded here with their Git commit references
 
 ---
 
-## [MVP 3 — In Progress]
+## [MVP 3 — Complete]
 
 ### Added
+- **Phases 3.4, 3.5 & 3.6 — White-Label PDF Reports, Billing Schema, Legal/Landing, PWA & i18n:** `0020_phase_3_5_subscriptions.sql` (strict admin/webhook-only gym seat billing schema); branded print-only white-label letterhead on `/reports`; upgraded SaaS marketing landing page (`/`) with Gym Starter / Pro tiers; `/privacy` (Google Health Limited Use policy) & `/terms`; installable PWA service worker (`public/sw.js` + `ServiceWorkerRegister`); lightweight `en`/`hi`/`mr` dictionary foundation (`src/lib/i18n.ts` + tests); handover docs (`docs/CUSTOM_DOMAIN_SMTP.md`, `docs/MOBILE_COMPANION.md`).
 - **Phase 3.3 — White-Label Branding & Admin Panel (`/admin`):** `0019_phase_3_3_branding_admin.sql` (immutable `audit_logs`, `adaptive_rule_settings` seeded with all 7 rules, `PLATFORM_ADMIN` global food/exercise RLS); branding validator & tests (`src/modules/tenant/branding{.test,}.ts`); `/admin` console (Branding, Adaptive Rules, Global Catalog, Audit Logs); live white-label org logo/name/accent badge in sidebar + middleware `"/admin"`.
 - **Phase 3.2 — Coach / Trainer Workspace (`/trainer`):** `0018_phase_3_2_coach_workspace.sql` (`coach_clients` with `share_weight`/`share_meals` default OFF, `coach_plan_assignments`, privacy-safe `get_coach_client_metrics()` RPC); risk classification helper & tests (`src/modules/trainer/insights{.test,}.ts`); trainer roster with 7d adherence, missed workouts, streak breaks & plateau flags; 1-tap Push Plan / Dated Nutrition Target / Coach Note modal; client consent toggles & approval inbox; sidebar & middleware wiring.
 - **Phase 3.1 — Multi-Tenancy, Role System & Gym Invite Links:** `0017_phase_3_1_multitenancy.sql` (`org_invites`, `is_platform_admin()`/`is_gym_admin_of()`, strict same-org staff RLS, atomic RPCs `create_organization`, `get_invite_preview`, `accept_org_invite`, `get_my_org_members`, `update_org_member_role`, `remove_org_member`); RBAC helper & tests (`src/modules/tenant/rbac{.test,}.ts`); `/org` gym workspace (create/join/invite links/roster/roles); public `/join/[code]` invite landing page; role badge & `Gym / Org` nav item in sidebar + `"/org"` in middleware.

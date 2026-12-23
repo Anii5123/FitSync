@@ -40,7 +40,11 @@ export default async function ReportsPage({
 
   const supabase = await createClient();
   const [{ data: profile }, { data: fitness }, { data: recentDigests }] = await Promise.all([
-    supabase.from("profiles").select("timezone, unit_prefs_json").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("full_name, timezone, unit_prefs_json, organization_id")
+      .eq("id", user.id)
+      .maybeSingle(),
     supabase
       .from("fitness_profiles")
       .select("daily_steps_target, workouts_per_week")
@@ -53,6 +57,18 @@ export default async function ReportsPage({
       .order("sent_at", { ascending: false })
       .limit(5),
   ]);
+
+  let orgBrand: { name: string; logoUrl: string | null } | null = null;
+  if (profile?.organization_id) {
+    const { data: orgRow } = await supabase
+      .from("organizations")
+      .select("name, logo_url")
+      .eq("id", profile.organization_id)
+      .maybeSingle();
+    if (orgRow?.name) {
+      orgBrand = { name: orgRow.name, logoUrl: orgRow.logo_url ?? null };
+    }
+  }
 
   const tz = profile?.timezone ?? DEFAULT_TIMEZONE;
   const endDate = getLocalDateString(new Date(), tz);
@@ -77,6 +93,27 @@ export default async function ReportsPage({
 
   return (
     <div className="space-y-6">
+      {/* White-Label Branded Print Letterhead (PDF export) */}
+      <div className="hidden items-center justify-between border-b border-slate-300 pb-4 print:flex">
+        <div className="flex items-center gap-3">
+          {orgBrand?.logoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={orgBrand.logoUrl} alt={orgBrand.name} className="h-9 w-9 rounded object-cover" />
+          )}
+          <div>
+            <p className="text-lg font-extrabold text-black">
+              {orgBrand?.name ?? "FitSync Transformation Report"}
+            </p>
+            <p className="text-xs text-slate-600">
+              Athlete: {profile?.full_name || user.email} · {report.startDate} → {report.endDate}
+            </p>
+          </div>
+        </div>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          Powered by FitSync
+        </p>
+      </div>
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">

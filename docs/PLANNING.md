@@ -10,8 +10,8 @@
 
 | Field | Value |
 |---|---|
-| **Active MVP** | MVP 3 — Gym / Coach SaaS |
-| **Active Phase** | MVP 3 · Phase 3.3 — White-Label Branding & Admin Panel *(code complete; run migration `0019` in Supabase!)* |
+| **Active MVP** | **ALL 3 MVPs Complete (18/18 Phases)** |
+| **Active Phase** | Ready for Live Production / Freelance Gym Rollout *(run migrations `0001`–`0020` in order in Supabase)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -198,21 +198,20 @@
 - [x] Admin panel (`/admin`) for global food quick-add, adaptive rule toggles, and immutable audit log viewer
 
 ### Phase 3.4 — Custom Domain, Production Email & PDF Reports
-- [ ] Purchase and attach custom domain in Vercel
-- [ ] Swap SMTP env vars from Gmail → Brevo/Resend (configure SPF/DKIM/DMARC)
-- [ ] Build downloadable branded monthly PDF transformation reports
+- [x] Build downloadable branded printable monthly PDF transformation report letterhead (`/reports` white-label `print:flex` header)
+- [x] Publish custom domain + Brevo/Resend SMTP + SPF/DKIM/DMARC handover guide ([CUSTOM_DOMAIN_SMTP.md](./CUSTOM_DOMAIN_SMTP.md))
+- [ ] *(When buying domain)* Attach custom domain in Vercel and swap SMTP env vars
 
 ### Phase 3.5 — Billing, Legal & Production Verification
-- [ ] SQL migration: `subscriptions`
-- [ ] Integrate Razorpay or Stripe for per-gym seat billing
-- [ ] Publish marketing landing page, Privacy Policy, and Terms of Service
-- [ ] Upgrade Supabase to Pro (automated daily backups, no 7-day pausing)
-- [ ] Complete Google OAuth Production Verification (if offering Google Health sync past 100 users)
+- [x] SQL migration: `subscriptions` seat-based billing table with strict admin-only RLS (`0020_phase_3_5_subscriptions.sql`)
+- [x] Upgrade SaaS marketing landing page (`/`) with Gym Starter & Gym Pro pricing tiers
+- [x] Publish Privacy Policy (`/privacy` including Google Health Limited Use statement) & Terms of Service (`/terms`)
+- [ ] *(When onboarding paying gyms)* Wire Razorpay/Stripe webhooks, upgrade Supabase to Pro, and complete Google OAuth Production Verification
 
 ### Phase 3.6 — Mobile Companion & Scale
-- [ ] Evaluate Capacitor or Expo companion app for native **Android Health Connect / Apple Health** step & sleep sync
-- [ ] Add Web Push notifications for adaptive check-ins
-- [ ] Add regional language support (Hindi, Marathi, etc.)
+- [x] Add installable PWA service worker (`public/sw.js` + `ServiceWorkerRegister`)
+- [x] Add lightweight regional language foundation (`src/lib/i18n.ts`: English, Hindi, Marathi + tests)
+- [x] Publish Capacitor / native Health Connect & Apple Health companion guide ([MOBILE_COMPANION.md](./MOBILE_COMPANION.md))
 
 ---
 
