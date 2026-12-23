@@ -146,6 +146,7 @@ Run strictly in this order inside **Supabase → SQL Editor** for any fresh envi
 | 14 | `supabase/migrations/0012_phase_2_5_ai_usage_logs.sql` | `ai_usage_logs` table + RLS + grants for per-user daily Gemini API quota enforcement |
 | 15 | `supabase/migrations/0013_phase_2_6_notifications_reports.sql` | `notification_prefs_json` on `profiles` + `digest_logs` idempotency table + RLS/grant |
 | 16 | `supabase/migrations/0014_phase_2_1_external_connections.sql` | `external_connections` (service-role only, AES-256-GCM OAuth tokens, direct `anon`/`authenticated` access revoked) |
+| 17 | `supabase/migrations/0015_fix_critical_rls.sql` | Hardens `buddy_connections` (only `receiver_id` can accept), `group_members` (blocks invite bypass / `owner` self-escalation), and `challenge_participants` (requires `can_view_challenge`) |
 
 > **Important Postgres Rule for Future Migrations:** Always include **both** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` + policies **AND** explicit `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ... TO authenticated;` (omit `UPDATE`/`DELETE` for append-only tables).
 
@@ -204,7 +205,7 @@ In **Vercel → Project `fitsync` → Deployments**, select the previous known-g
 ## 8. Handover / Freelance Gym Deployment Checklist
 To spin up an isolated instance for a paying gym client:
 1. Create a new Supabase project (`ap-south-1`).
-2. Run migrations `0001` → `0014` and seeds `001` → `002` in order.
+2. Run migrations `0001` → `0015` and seeds `001` → `002` in order.
 3. Configure custom SMTP (Brevo/Resend with client domain SPF/DKIM/DMARC) in Supabase Auth & Vercel.
 4. Fork/deploy repo to Vercel (`bom1`) with the client's env vars + custom domain.
 5. Set Supabase **Auth → URL Configuration** Site URL & Redirect URLs to the client's domain.

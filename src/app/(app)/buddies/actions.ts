@@ -78,22 +78,45 @@ export async function respondBuddyRequestAction(
   const supabase = await createClient();
 
   if (action === "reject") {
-    const { error } = await supabase
+    const { data: deleted, error } = await supabase
       .from("buddy_connections")
       .delete()
-      .eq("id", connectionId);
+      .eq("id", connectionId)
+      .eq("status", "pending")
+      .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`)
+      .select("id")
+      .maybeSingle();
     if (error) return { error: error.message };
+    if (!deleted) return { error: "Pending request not found or already handled." };
     revalidatePath("/buddies");
     return { success: "Request declined." };
   }
 
-  const nextStatus = action === "accept" ? "accepted" : "blocked";
-  const { error } = await supabase
-    .from("buddy_connections")
-    .update({ status: nextStatus })
-    .eq("id", connectionId);
-
-  if (error) return { error: error.message };
+  if (action === "accept") {
+    // Only the recipient (receiver_id) may accept a pending buddy request.
+    const { data: accepted, error } = await supabase
+      .from("buddy_connections")
+      .update({ status: "accepted" })
+      .eq("id", connectionId)
+      .eq("receiver_id", user.id)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+    if (error) return { error: error.message };
+    if (!accepted) {
+      return { error: "Only the recipient can accept a pending buddy request." };
+    }
+  } else {
+    const { data: blocked, error } = await supabase
+      .from("buddy_connections")
+      .update({ status: "blocked" })
+      .eq("id", connectionId)
+      .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`)
+      .select("id")
+      .maybeSingle();
+    if (error) return { error: error.message };
+    if (!blocked) return { error: "Connection not found." };
+  }
 
   if (action === "accept") {
     const { data: profile } = await supabase

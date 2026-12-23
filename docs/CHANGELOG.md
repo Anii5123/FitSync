@@ -6,6 +6,9 @@ All notable technical changes are recorded here with their Git commit references
 
 ## [MVP 2 — In Progress]
 
+### Security
+- **Critical RLS & Buddy Request Hardening (`0015_fix_critical_rls.sql`):** Blocked requester self-accepting pending buddy requests (both RLS and `respondBuddyRequestAction`); blocked unauthorized `group_members` joins and `role='owner'` self-escalation (invite-code RPC required for non-creators); required `can_view_challenge(challenge_id)` when inserting into `challenge_participants`.
+
 ### Added
 - **Phase 2.1 (MVP 2 Complete) — Activity Sync Adapter & Optional Google Health API v4:** `external_connections` service-role-only table (`0014_phase_2_1_external_connections.sql`); AES-256-GCM token crypto (`src/lib/crypto.ts` + tests); pure step precedence adapter (`src/modules/activity/adapter.ts` + tests ensuring manual entries never get overwritten); Google Health v4 OAuth connect/callback + `dailyRollUp` sync (`sync.ts`, `google-health.ts`); `/api/cron/step-sync` (every 6h in `vercel.json`); Connect / Sync Now / Disconnect controls on `/settings`.
 - **UI & Navigation Redesign:** Replaced crowded single-line top navbar with a responsive SaaS shell (`AppShell` in `src/components/layout/app-nav.tsx`): fixed grouped left sidebar (`Core`, `Social & Insights`, `Account`) with user footer on desktop (`lg+`), slim contextual breadcrumb header, uncluttered mobile top bar with slide-over drawer for all 10 routes, safe-area 5-tab mobile bottom nav, `overflow-x: clip` layout stability, `print:hidden` chrome for clean `/reports` PDFs, and mobile stepper/grid polish.
