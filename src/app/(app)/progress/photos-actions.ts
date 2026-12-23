@@ -17,7 +17,7 @@ const ALLOWED_TYPES = new Map<string, string>([
   ["image/webp", "webp"],
 ]);
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_BYTES = 4 * 1024 * 1024; // 4 MB (stays under Vercel's 4.5 MB function payload limit)
 
 export async function uploadProgressPhotoAction(
   _prev: PhotoActionResult,
@@ -36,7 +36,7 @@ export async function uploadProgressPhotoAction(
     return { error: "Only JPG, PNG, and WebP images are supported." };
   }
   if (file.size > MAX_BYTES) {
-    return { error: "Image must be 5 MB or smaller." };
+    return { error: "Image must be 4 MB or smaller." };
   }
 
   const poseRaw = String(formData.get("poseTag") || "front");

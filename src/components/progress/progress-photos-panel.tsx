@@ -91,7 +91,7 @@ export function ProgressPhotosPanel({
       >
         <div className="sm:col-span-2">
           <label className="mb-1 block text-[11px] text-slate-400">
-            Image (JPG, PNG, WebP · max 5 MB)
+            Image (JPG, PNG, WebP · max 4 MB)
           </label>
           <input
             name="photo"

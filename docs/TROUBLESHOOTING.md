@@ -39,6 +39,10 @@
 - **Root Cause:** Windows PowerShell execution policy restricts `.ps1` shims.
 - **Fix:** Run `npm.cmd` (and `npx.cmd`) instead of `npm` inside PowerShell.
 
+### 7. Large Photo Uploads Failing on Server Action (`1 MB` / `4.5 MB` Limit)
+- **Root Cause:** Next.js Server Actions default to a `1 MB` body limit, and Vercel Serverless Functions cap request payloads at `4.5 MB`.
+- **Fix:** Set `experimental.serverActions.bodySizeLimit: "6mb"` in `next.config.ts` and enforce a `4 MB` limit in `uploadProgressPhotoAction` (`src/app/(app)/progress/photos-actions.ts`).
+
 ---
 
 ## Common Operational Issues — Quick Fixes
