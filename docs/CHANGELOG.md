@@ -7,6 +7,7 @@ All notable technical changes are recorded here with their Git commit references
 ## [MVP 3 — Complete]
 
 ### Security
+- **MVP 3 Medium & Low Audit Polish (`0022_mvp3_medium_and_low_polish.sql`):** Strict org slug regex in `create_organization()`; `org_invites` update guard trigger blocking `uses_count` resets & role/code mutation; `revalidatePath("/", "layout")` on branding save; mobile header & drawer white-label org badge; atomic `pending → accepted` race guard on `/trainer` inbox; `subscriptions` plan & seat-usage card on `/org`; dark offline fallback page in `public/sw.js`.
 - **MVP 3 Critical & High Audit Hardening (`0021_mvp3_critical_and_high_fixes.sql`):** Added column-level `BEFORE UPDATE` guard trigger on `coach_clients` (blocks coaches/admins from force-enabling `share_weight`/`share_meals` and blocks clients from mutating `status`/`notes`/IDs; allows staff to revoke consent only when ending an assignment); blocked silent cross-org switching in `accept_org_invite()`; ended stale `coach_clients` links & cleared consent flags in `remove_org_member()`; switched `get_coach_client_metrics()` to per-client `profiles.timezone`; wired `adaptive_rule_settings` toggles into `evaluateTodayRecommendationsAction()`.
 
 ### Added

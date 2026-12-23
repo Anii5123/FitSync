@@ -220,7 +220,30 @@ export function AppShell({
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#1e3346] bg-[#07111a]/90 px-4 backdrop-blur sm:px-6 lg:h-16 lg:px-8 print:hidden">
           {/* Mobile / Tablet: Brand Logo */}
           <div className="flex items-center gap-3 lg:hidden">
-            <FitSyncLogo />
+            {orgBrand ? (
+              <Link href="/dashboard" className="flex items-center gap-2">
+                {orgBrand.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={orgBrand.logoUrl}
+                    alt={orgBrand.name}
+                    className="h-7 w-7 rounded-lg object-cover"
+                  />
+                ) : (
+                  <div
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-extrabold text-slate-950"
+                    style={{ backgroundColor: orgBrand.accentHex }}
+                  >
+                    {orgBrand.name.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <span className="max-w-[140px] truncate text-sm font-bold text-white">
+                  {orgBrand.name}
+                </span>
+              </Link>
+            ) : (
+              <FitSyncLogo />
+            )}
           </div>
 
           {/* Desktop: Clear Section & Page Breadcrumb */}
@@ -295,7 +318,28 @@ export function AppShell({
           />
           <div className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-[#1e3346] bg-[#091520] shadow-2xl">
             <div className="flex h-14 items-center justify-between border-b border-[#1e3346] px-4">
-              <FitSyncLogo />
+              {orgBrand ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  {orgBrand.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={orgBrand.logoUrl}
+                      alt={orgBrand.name}
+                      className="h-7 w-7 shrink-0 rounded-lg object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold text-slate-950"
+                      style={{ backgroundColor: orgBrand.accentHex }}
+                    >
+                      {orgBrand.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <span className="truncate text-sm font-bold text-white">{orgBrand.name}</span>
+                </div>
+              ) : (
+                <FitSyncLogo />
+              )}
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}

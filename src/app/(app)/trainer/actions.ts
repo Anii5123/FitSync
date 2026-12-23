@@ -169,14 +169,19 @@ export async function respondToCoachAssignmentAction(
   if (!user) return { error: "Please sign in first." };
 
   const supabase = await createClient();
-  const { data: item } = await supabase
+
+  // Atomically claim pending → decision BEFORE running side effects (blocks double-click race)
+  const { data: item, error: claimErr } = await supabase
     .from("coach_plan_assignments")
-    .select("id, plan_type, payload_json, status")
+    .update({ status: decision, responded_at: new Date().toISOString() })
     .eq("id", assignmentId)
     .eq("client_id", user.id)
+    .eq("status", "pending")
+    .select("id, plan_type, payload_json")
     .maybeSingle();
 
-  if (!item || item.status !== "pending") {
+  if (claimErr) return { error: claimErr.message };
+  if (!item) {
     return { error: "Assignment not found or already answered." };
   }
 
@@ -186,7 +191,14 @@ export async function respondToCoachAssignmentAction(
       const res = await createStarterPlanAction(
         payload.templateKey as "home_full_body_3" | "home_dumbbells_4" | "gym_upper_lower_4"
       );
-      if (res.error) return { error: res.error };
+      if (res.error) {
+        await supabase
+          .from("coach_plan_assignments")
+          .update({ status: "pending", responded_at: null })
+          .eq("id", item.id)
+          .eq("client_id", user.id);
+        return { error: res.error };
+      }
     } else if (item.plan_type === "nutrition_target") {
       const { data: profile } = await supabase
         .from("profiles")
@@ -218,19 +230,18 @@ export async function respondToCoachAssignmentAction(
         carbs_g: Number(payload.carbs_g ?? 180),
         fat_g: Number(payload.fat_g ?? 60),
       });
-      if (targetErr) return { error: targetErr.message };
+      if (targetErr) {
+        await supabase
+          .from("coach_plan_assignments")
+          .update({ status: "pending", responded_at: null })
+          .eq("id", item.id)
+          .eq("client_id", user.id);
+        return { error: targetErr.message };
+      }
       revalidatePath("/nutrition");
       revalidatePath("/dashboard");
     }
   }
-
-  const { error: updErr } = await supabase
-    .from("coach_plan_assignments")
-    .update({ status: decision, responded_at: new Date().toISOString() })
-    .eq("id", item.id)
-    .eq("client_id", user.id);
-
-  if (updErr) return { error: updErr.message };
 
   revalidatePath("/trainer");
   return {

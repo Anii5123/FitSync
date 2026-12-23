@@ -66,6 +66,7 @@ export async function updateOrgBrandingAction(input: {
     metadata_json: { name: parsed.data.name, accentKey: parsed.data.accentKey },
   });
 
+  revalidatePath("/", "layout");
   revalidatePath("/admin");
   revalidatePath("/org");
   revalidatePath("/dashboard");

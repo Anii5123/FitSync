@@ -7,6 +7,7 @@ import {
   OrgClient,
   type OrgInviteDTO,
   type OrgMemberDTO,
+  type OrgSubscriptionDTO,
   type OrgSummary,
 } from "@/components/org/org-client";
 
@@ -29,9 +30,10 @@ export default async function OrgPage() {
   let org: OrgSummary | null = null;
   let members: OrgMemberDTO[] = [];
   let invites: OrgInviteDTO[] = [];
+  let subscription: OrgSubscriptionDTO | null = null;
 
   if (orgId) {
-    const [{ data: orgRow }, membersRes, invitesRes] = await Promise.all([
+    const [{ data: orgRow }, membersRes, invitesRes, subRes] = await Promise.all([
       supabase
         .from("organizations")
         .select("id, name, slug, status")
@@ -48,11 +50,19 @@ export default async function OrgPage() {
             .order("created_at", { ascending: false })
             .limit(30)
         : Promise.resolve({ data: [] as OrgInviteDTO[] }),
+      canManageOrg(currentRole)
+        ? supabase
+            .from("subscriptions")
+            .select("plan_tier, seat_limit, status, current_period_end")
+            .eq("organization_id", orgId)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
     ]);
 
     org = (orgRow as OrgSummary | null) ?? null;
     members = ((membersRes.data ?? []) as OrgMemberDTO[]);
     invites = ((invitesRes.data ?? []) as OrgInviteDTO[]);
+    subscription = (subRes.data as OrgSubscriptionDTO | null) ?? null;
   }
 
   let appUrl = "https://fitsync-chi-ten.vercel.app";
@@ -69,6 +79,7 @@ export default async function OrgPage() {
       org={org}
       members={members}
       invites={invites}
+      subscription={subscription}
       appUrl={appUrl}
     />
   );

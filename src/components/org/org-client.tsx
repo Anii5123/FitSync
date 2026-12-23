@@ -57,12 +57,20 @@ export interface OrgInviteDTO {
   created_at: string;
 }
 
+export interface OrgSubscriptionDTO {
+  plan_tier: "free" | "starter" | "pro" | "enterprise";
+  seat_limit: number;
+  status: "trialing" | "active" | "past_due" | "canceled";
+  current_period_end: string | null;
+}
+
 export function OrgClient({
   currentUserId,
   currentRole,
   org,
   members,
   invites,
+  subscription = null,
   appUrl,
 }: {
   currentUserId: string;
@@ -70,6 +78,7 @@ export function OrgClient({
   org: OrgSummary | null;
   members: OrgMemberDTO[];
   invites: OrgInviteDTO[];
+  subscription?: OrgSubscriptionDTO | null;
   appUrl: string;
 }) {
   const router = useRouter();
@@ -263,6 +272,43 @@ export function OrgClient({
           {notice.text}
         </div>
       )}
+
+      {/* Subscription Plan & Seat Usage (GYM_ADMIN / PLATFORM_ADMIN) */}
+      {isAdmin && (() => {
+        const tier = subscription?.plan_tier ?? "free";
+        const seatLimit = subscription?.seat_limit ?? 5;
+        const subStatus = subscription?.status ?? "trialing";
+        const seatPct = Math.min(100, Math.round((members.length / Math.max(1, seatLimit)) * 100));
+        return (
+          <section className="rounded-2xl border border-[#1e3346] bg-[#0d1a26] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Subscription Plan
+                </p>
+                <p className="mt-0.5 text-lg font-extrabold capitalize text-white">
+                  {tier}{" "}
+                  <span className="ml-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-300">
+                    {subStatus}
+                  </span>
+                </p>
+              </div>
+              <div className="text-right text-xs">
+                <p className="font-bold text-white">
+                  {members.length} / {seatLimit} seats
+                </p>
+                <p className="text-[11px] text-slate-400">Active members</p>
+              </div>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#07111a]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all"
+                style={{ width: `${seatPct}%` }}
+              />
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Invite Link Manager (GYM_ADMIN / PLATFORM_ADMIN only) */}
       {isAdmin && (
