@@ -4,7 +4,14 @@ All notable technical changes are recorded here with their Git commit references
 
 ---
 
-## [MVP 2 — In Progress]
+## [MVP 3 — In Progress]
+
+### Added
+- **Phase 3.1 — Multi-Tenancy, Role System & Gym Invite Links:** `0017_phase_3_1_multitenancy.sql` (`org_invites`, `is_platform_admin()`/`is_gym_admin_of()`, strict same-org staff RLS, atomic RPCs `create_organization`, `get_invite_preview`, `accept_org_invite`, `get_my_org_members`, `update_org_member_role`, `remove_org_member`); RBAC helper & tests (`src/modules/tenant/rbac{.test,}.ts`); `/org` gym workspace (create/join/invite links/roster/roles); public `/join/[code]` invite landing page; role badge & `Gym / Org` nav item in sidebar + `"/org"` in middleware.
+
+---
+
+## [MVP 2 — Complete]
 
 ### Security
 - **Medium/Low Audit Polish (`0016_polish_and_ai_cache.sql`):** Persisted cached AI coach explanations (`ai_explanation_json`) on `/coach`; logged failed Gemini calls on swap/explain to `ai_usage_logs`; added >= 2-char SQL guard on `search_buddies()` & visibility check on `reactions` INSERT; allowed failed weekly digests to retry and paginated `listUsers()`; paginated `progress-photos` Storage purge on account deletion; expanded `/api/export` with social/group/challenge data & `_warnings`; updated `/api/health` (`phase: "mvp-2"`, `ai`, `googleHealth`); added baseline HTTP security headers in `next.config.ts`.

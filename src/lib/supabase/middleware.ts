@@ -13,6 +13,7 @@ const PROTECTED_PREFIXES = [
   "/buddies",
   "/challenges",
   "/reports",
+  "/org",
   "/settings",
   "/onboarding",
 ];

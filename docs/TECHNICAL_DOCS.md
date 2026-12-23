@@ -148,6 +148,7 @@ Run strictly in this order inside **Supabase → SQL Editor** for any fresh envi
 | 16 | `supabase/migrations/0014_phase_2_1_external_connections.sql` | `external_connections` (service-role only, AES-256-GCM OAuth tokens, direct `anon`/`authenticated` access revoked) |
 | 17 | `supabase/migrations/0015_fix_critical_rls.sql` | Hardens `buddy_connections` (only `receiver_id` can accept), `group_members` (blocks invite bypass / `owner` self-escalation), and `challenge_participants` (requires `can_view_challenge`) |
 | 18 | `supabase/migrations/0016_polish_and_ai_cache.sql` | Caches `ai_explanation_json` on `recommendations`, adds >= 2-char SQL guard on `search_buddies()`, tightens `reactions` INSERT visibility check |
+| 19 | `supabase/migrations/0017_phase_3_1_multitenancy.sql` | MVP 3 multi-tenancy: `org_invites`, `is_platform_admin()`/`is_gym_admin_of()`, cross-tenant org/profile RLS, atomic `create_organization`, `get_invite_preview`, `accept_org_invite`, `get_my_org_members`, `update_org_member_role`, `remove_org_member` RPCs |
 
 > **Important Postgres Rule for Future Migrations:** Always include **both** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` + policies **AND** explicit `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ... TO authenticated;` (omit `UPDATE`/`DELETE` for append-only tables).
 
@@ -206,7 +207,7 @@ In **Vercel → Project `fitsync` → Deployments**, select the previous known-g
 ## 8. Handover / Freelance Gym Deployment Checklist
 To spin up an isolated instance for a paying gym client:
 1. Create a new Supabase project (`ap-south-1`).
-2. Run migrations `0001` → `0016` and seeds `001` → `002` in order.
+2. Run migrations `0001` → `0017` and seeds `001` → `002` in order.
 3. Configure custom SMTP (Brevo/Resend with client domain SPF/DKIM/DMARC) in Supabase Auth & Vercel.
 4. Fork/deploy repo to Vercel (`bom1`) with the client's env vars + custom domain.
 5. Set Supabase **Auth → URL Configuration** Site URL & Redirect URLs to the client's domain.

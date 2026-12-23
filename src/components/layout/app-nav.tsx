@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Building2,
   Dumbbell,
   LayoutDashboard,
   LogOut,
@@ -51,6 +52,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Account",
     items: [
+      { href: "/org", label: "Gym / Org", icon: Building2, section: "Account" },
       { href: "/onboarding", label: "Profile", icon: UserCog, section: "Account" },
       { href: "/settings", label: "Settings", icon: Settings, section: "Account" },
     ],
@@ -81,11 +83,13 @@ function getInitials(name: string, email: string | null): string {
 export function AppShell({
   userEmail,
   displayName,
+  userRole = "USER",
   signOutAction,
   children,
 }: {
   userEmail: string | null;
   displayName: string;
+  userRole?: string;
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
 }) {
@@ -155,7 +159,14 @@ export function AppShell({
               {initials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-white">{displayName}</p>
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-xs font-semibold text-white">{displayName}</p>
+                {userRole !== "USER" && (
+                  <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+                    {userRole.replace("_", " ")}
+                  </span>
+                )}
+              </div>
               {userEmail && <p className="truncate text-[10px] text-slate-400">{userEmail}</p>}
             </div>
           </div>

@@ -10,8 +10,8 @@
 
 | Field | Value |
 |---|---|
-| **Active MVP** | MVP 2 — Complete *(ready for MVP 3 Gym/Coach SaaS)* |
-| **Active Phase** | MVP 2 Complete (Phases 2.1–2.6) + Responsive Sidebar UI Redesign *(run migrations `0009`–`0014` in Supabase)* |
+| **Active MVP** | MVP 3 — Gym / Coach SaaS |
+| **Active Phase** | MVP 3 · Phase 3.1 — Multi-Tenancy, RBAC & Invite Onboarding *(code complete; run migration `0017` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -182,10 +182,10 @@
 ## 4. MVP 3 — Gym / Coach SaaS & Freelance-Ready *(Commercial Release)*
 
 ### Phase 3.1 — Multi-Tenancy & Role System
-- [ ] Activate `organizations` (`tenant_id`) scoping across all tenant-aware tables
-- [ ] Enforce role hierarchy: `USER`, `COACH`, `GYM_ADMIN`, `PLATFORM_ADMIN`
-- [ ] Build gym invite-link onboarding flow
-- [ ] Write cross-tenant RLS isolation tests (Gym A cannot view Gym B)
+- [x] Activate `organizations` (`organization_id`) scoping with cross-tenant RLS + `org_invites` table (`0017_phase_3_1_multitenancy.sql`)
+- [x] Enforce role hierarchy (`USER`, `COACH`, `GYM_ADMIN`, `PLATFORM_ADMIN`) via recursion-safe SQL helpers & `src/modules/tenant/rbac.ts` + unit tests (`rbac.test.ts`)
+- [x] Build gym workspace (`/org`) with create-org, member roster, role management, and shareable gym invite-link onboarding (`/join/[code]`)
+- [ ] Run 2-gym cross-tenant isolation test in Supabase (Gym A cannot view Gym B)
 
 ### Phase 3.2 — Coach / Trainer Workspace (`/coach`)
 - [ ] SQL migration: `coach_clients` + RLS policies (respecting client privacy consent)
