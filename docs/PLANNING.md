@@ -10,8 +10,8 @@
 
 | Field | Value |
 |---|---|
-| **Active MVP** | MVP 1 — Personal Adaptive Coach |
-| **Active Phase** | MVP 2 · Phase 2.5 — Gemini AI Coach Layer *(code complete; run migration `0012` in Supabase!)* |
+| **Active MVP** | MVP 2 — Friends, AI & Reports |
+| **Active Phase** | MVP 2 · Phase 2.6 — Reports, Digests, Export & Privacy *(code complete; run migration `0013` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -169,11 +169,13 @@
 - [x] Graceful fallback when quota is exceeded or API fails (manual logging & rules stay active)
 
 ### Phase 2.6 — Weekly Reports, Digests & Privacy Audit
-- [ ] Build Weekly & Monthly Reports page (avg steps, workouts completed, avg sleep, meal adherence, weight/waist delta)
-- [ ] Build Sunday Weekly Report email template + `/api/cron/weekly-digest` via Gmail SMTP
-- [ ] Build notification preference toggles (opt-in/out)
-- [ ] Build full user data export (JSON) and account deletion flow (including Storage photo purge)
-- [ ] Complete automated RLS privacy & timezone rollover test suite
+- [x] SQL migration: `notification_prefs_json` on `profiles` + `digest_logs` idempotency audit table (`0013_phase_2_6_notifications_reports.sql`)
+- [x] Build Weekly & Monthly Reports page (`/reports?range=7|30`: avg steps, workouts completed, avg sleep, meal adherence, avg calories/protein/water, weight/waist delta, printable PDF button)
+- [x] Build Sunday Weekly Report email template (`src/modules/reports/email-template.ts`) + `/api/cron/weekly-digest` via Gmail SMTP (scheduled in `vercel.json` for Sunday 8:00 AM `Asia/Kolkata`, secured by `CRON_SECRET`)
+- [x] Build notification preference toggles + "Send Test Weekly Digest" button (`/settings`)
+- [x] Build full user data export (`/api/export` JSON download) and permanent account deletion flow (including `progress-photos` Storage purge + `"DELETE"` guard)
+- [x] Add pure report aggregation & timezone-safe date-shift unit tests (`src/modules/reports/aggregate.test.ts`)
+- [ ] Run 2-account RLS isolation manual check in Supabase before opening to wider friend group
 
 ---
 

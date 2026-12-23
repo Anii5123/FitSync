@@ -76,3 +76,11 @@ If any key is accidentally exposed or shared:
 1. **Supabase:** Settings → API Keys → roll/rotate secret key → update `.env.local` & Vercel env vars → redeploy.
 2. **Gmail SMTP:** Google Account → Security → App passwords → delete old password, generate new 16-char password → update Supabase SMTP, `.env.local`, and Vercel.
 3. **Gemini AI:** Google AI Studio → revoke old key, generate new key → update `.env.local` & Vercel.
+
+---
+
+## Weekly Digest Cron & Data Export (Phase 2.6)
+- **`notification_prefs_json` column missing:** Run `supabase/migrations/0013_phase_2_6_notifications_reports.sql` in Supabase SQL Editor.
+- **Test weekly digest manually without waiting for Sunday:** Open `/settings` → **Send Test Weekly Digest**, or call `GET /api/cron/weekly-digest` with header `Authorization: Bearer <CRON_SECRET>`.
+- **Duplicate digest prevention:** `digest_logs` enforces `unique (user_id, week_start)` so retries never double-send for the same week.
+- **Account deletion cleanup:** `deleteAccountAction` deletes all objects in `progress-photos/{user_id}/` before calling `admin.auth.admin.deleteUser(user_id)` (which cascades all `public.*` rows).

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LogOut, Scale, UserCog } from "lucide-react";
+import { BarChart3, LogOut, Scale, Settings, UserCog } from "lucide-react";
 import { FitSyncLogo } from "@/components/ui/logo";
 import { DesktopNav, MobileBottomNav } from "@/components/layout/app-nav";
 import { signOutAction } from "@/app/(auth)/actions";
@@ -31,6 +31,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {userEmail && (
               <span className="hidden text-xs text-slate-400 sm:inline">{userEmail}</span>
             )}
+            <Link
+              href="/reports"
+              aria-label="Reports"
+              className="inline-flex items-center rounded-lg border border-[#1e3346] bg-[#0d1a26] p-1.5 text-slate-300 transition-colors hover:text-white md:hidden"
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href="/settings"
+              aria-label="Settings"
+              title="Settings & Privacy"
+              className="inline-flex items-center rounded-lg border border-[#1e3346] bg-[#0d1a26] p-1.5 text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
+            >
+              <Settings className="h-3.5 w-3.5" />
+            </Link>
             <Link
               href="/progress"
               aria-label="Progress"

@@ -15,6 +15,7 @@ function LoginForm() {
   const next = searchParams.get("next") ?? "/dashboard";
   const urlError = searchParams.get("error");
   const registered = searchParams.get("registered") === "1";
+  const deleted = searchParams.get("deleted") === "1";
   const displayError = state.error ?? urlError;
 
   return (
@@ -23,6 +24,12 @@ function LoginForm() {
       <p className="mt-1.5 text-sm text-slate-400">
         Sign in to continue your adaptive plan.
       </p>
+
+      {deleted && !displayError && (
+        <div className="mt-4 rounded-xl border border-slate-500/30 bg-slate-500/10 px-3.5 py-2.5 text-sm text-slate-200">
+          Your FitSync account and stored data have been permanently deleted.
+        </div>
+      )}
 
       {registered && !displayError && (
         <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-300">

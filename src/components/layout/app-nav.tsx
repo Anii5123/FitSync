@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Dumbbell, LayoutDashboard, Scale, Sparkles, Trophy, UserCog, Users, Utensils } from "lucide-react";
+import {
+  BarChart3,
+  Dumbbell,
+  LayoutDashboard,
+  Scale,
+  Sparkles,
+  Trophy,
+  UserCog,
+  Users,
+  Utensils,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const desktopNavItems = [
@@ -13,6 +23,7 @@ const desktopNavItems = [
   { href: "/buddies", label: "Buddies", icon: Users },
   { href: "/challenges", label: "Challenges", icon: Trophy },
   { href: "/progress", label: "Progress", icon: Scale },
+  { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/onboarding", label: "Profile", icon: UserCog },
 ];
 
