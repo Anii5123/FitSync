@@ -292,11 +292,22 @@ export async function sendFriendInviteEmailAction(
   }
 
   const inviter = profile?.full_name || profile?.username || "Your friend";
-  const usernameLine = profile?.username
-    ? `<p>After signing up, search for username <strong>@${profile.username}</strong> under Buddies to connect.</p>`
+  const esc = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const safeInviter = esc(inviter);
+  const safeUsername = profile?.username ? esc(profile.username) : "";
+  const safeNote = parsed.data.note ? esc(parsed.data.note) : "";
+  const usernameLine = safeUsername
+    ? `<p>After signing up, search for username <strong>@${safeUsername}</strong> under Buddies to connect.</p>`
     : "";
-  const noteLine = parsed.data.note
-    ? `<p style="color:#475569;font-style:italic;">"${parsed.data.note}"</p>`
+  const noteLine = safeNote
+    ? `<p style="color:#94a3b8;font-style:italic;">&ldquo;${safeNote}&rdquo;</p>`
     : "";
 
   try {
@@ -305,7 +316,7 @@ export async function sendFriendInviteEmailAction(
       subject: `${inviter} invited you to join FitSync`,
       html: `
         <div style="font-family:system-ui,Segoe UI,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0d1a26;color:#f1f5f9;border-radius:14px;">
-          <h2 style="margin:0 0 10px;color:#34d399;">Join ${inviter} on FitSync</h2>
+          <h2 style="margin:0 0 10px;color:#34d399;">Join ${safeInviter} on FitSync</h2>
           <p style="line-height:1.5;color:#cbd5e1;">
             Track daily steps, workouts, and habits together — your weight, meals, waist, and photos always stay private unless you choose to share them.
           </p>

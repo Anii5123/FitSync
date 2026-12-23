@@ -17,6 +17,7 @@ import {
   type ParsedMealItem,
 } from "@/modules/ai/schemas";
 import type { MealType } from "@/modules/nutrition/schemas";
+import { refreshDailySummary } from "@/modules/habits/summary";
 
 async function checkAndGetContext() {
   const user = await getCurrentUser();
@@ -139,6 +140,10 @@ export async function logAiParsedItemsAction(input: {
   mealType: MealType;
   localDate: string;
 }): Promise<{ error?: string; success?: string }> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.localDate)) {
+    return { error: "Invalid date format." };
+  }
+
   const user = await getCurrentUser();
   if (!user) return { error: "Please sign in first." };
 
@@ -197,6 +202,7 @@ export async function logAiParsedItemsAction(input: {
   const { error } = await supabase.from("meal_log_items").insert(rows);
   if (error) return { error: error.message };
 
+  await refreshDailySummary(supabase, user.id, input.localDate);
   revalidatePath("/nutrition");
   revalidatePath("/dashboard");
   return { success: `Logged ${rows.length} AI-parsed item(s) to ${input.mealType}!` };

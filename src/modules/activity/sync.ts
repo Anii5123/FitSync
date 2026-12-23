@@ -3,6 +3,7 @@ import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import { DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dates";
 import { resolveStepWrite, type ActivitySource } from "./adapter";
 import { fetchDailyStepsRollUp, refreshGoogleAccessToken } from "./google-health";
+import { refreshDailySummary } from "@/modules/habits/summary";
 
 export interface SyncUserResult {
   ok: boolean;
@@ -135,6 +136,8 @@ export async function syncUserGoogleHealthSteps(userId: string): Promise<SyncUse
       },
       { onConflict: "user_id,local_date" }
     );
+
+    await refreshDailySummary(admin, userId, localDate);
 
     return {
       ok: true,

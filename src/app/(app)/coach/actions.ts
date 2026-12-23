@@ -283,7 +283,7 @@ export async function logMissedMealAdaptationAction(
   const guidance = buildMissedMealGuidance(mealType, mode);
 
   // Upsert meal status
-  await supabase.from("meal_logs").upsert(
+  const { error: mealErr } = await supabase.from("meal_logs").upsert(
     {
       user_id: user.id,
       local_date: localDate,
@@ -293,6 +293,8 @@ export async function logMissedMealAdaptationAction(
     },
     { onConflict: "user_id,local_date,meal_type" }
   );
+
+  if (mealErr) return { error: mealErr.message };
 
   // Record recommendation card
   const { error } = await supabase.from("recommendations").insert({

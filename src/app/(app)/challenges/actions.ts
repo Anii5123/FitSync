@@ -64,11 +64,16 @@ export async function createGroupAction(
 
   if (gErr || !group) return { error: gErr?.message ?? "Could not create group." };
 
-  await supabase.from("group_members").insert({
+  const { error: memberErr } = await supabase.from("group_members").insert({
     group_id: group.id,
     user_id: user.id,
     role: "owner",
   });
+
+  if (memberErr) {
+    await supabase.from("groups").delete().eq("id", group.id).eq("created_by", user.id);
+    return { error: `Could not add you as group owner: ${memberErr.message}` };
+  }
 
   revalidatePath("/challenges");
   return { success: `Group "${parsed.data.name}" created! Invite code: ${inviteCode}` };
@@ -142,10 +147,15 @@ export async function createChallengeFromTemplateAction(
 
   if (error || !challenge) return { error: error?.message ?? "Could not create challenge." };
 
-  await supabase.from("challenge_participants").insert({
+  const { error: joinErr } = await supabase.from("challenge_participants").insert({
     challenge_id: challenge.id,
     user_id: user.id,
   });
+
+  if (joinErr) {
+    await supabase.from("challenges").delete().eq("id", challenge.id).eq("created_by", user.id);
+    return { error: `Could not join newly created challenge: ${joinErr.message}` };
+  }
 
   revalidatePath("/challenges");
   return { success: `Started "${tpl.title}"!` };
@@ -186,10 +196,15 @@ export async function createCustomStepsChallengeAction(input: {
 
   if (error || !challenge) return { error: error?.message ?? "Could not create challenge." };
 
-  await supabase.from("challenge_participants").insert({
+  const { error: joinErr } = await supabase.from("challenge_participants").insert({
     challenge_id: challenge.id,
     user_id: user.id,
   });
+
+  if (joinErr) {
+    await supabase.from("challenges").delete().eq("id", challenge.id).eq("created_by", user.id);
+    return { error: `Could not join newly created challenge: ${joinErr.message}` };
+  }
 
   revalidatePath("/challenges");
   return { success: `Created "${parsed.data.title}"!` };

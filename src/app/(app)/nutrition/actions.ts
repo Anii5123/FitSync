@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dates";
 import { calculateMacros, getPreviousLocalDate } from "@/modules/nutrition/calc";
+import { refreshDailySummary } from "@/modules/habits/summary";
 import {
   customFoodSchema,
   logFoodItemSchema,
@@ -202,6 +203,7 @@ export async function logFoodItemAction(input: {
     return { error: err instanceof Error ? err.message : "Failed to log food." };
   }
 
+  await refreshDailySummary(supabase, user.id, parsed.data.localDate);
   revalidatePath("/nutrition");
   revalidatePath("/dashboard");
   return { success: `Added ${food.name}` };
@@ -211,9 +213,21 @@ export async function deleteMealLogItemAction(itemId: string): Promise<Nutrition
   const { supabase, user } = await getAuthContext();
   if (!user) return { error: "Please sign in first." };
 
+  const { data: item } = await supabase
+    .from("meal_log_items")
+    .select("meal_logs(local_date)")
+    .eq("id", itemId)
+    .maybeSingle();
+
+  const mlRaw = item ? (Array.isArray(item.meal_logs) ? item.meal_logs[0] : item.meal_logs) : null;
+  const affectedDate = (mlRaw as { local_date?: string } | null)?.local_date;
+
   const { error } = await supabase.from("meal_log_items").delete().eq("id", itemId);
   if (error) return { error: error.message };
 
+  if (affectedDate) {
+    await refreshDailySummary(supabase, user.id, affectedDate);
+  }
   revalidatePath("/nutrition");
   revalidatePath("/dashboard");
   return { success: "Item removed." };
@@ -253,6 +267,7 @@ export async function markMealStatusAction(input: {
     return { error: err instanceof Error ? err.message : "Could not update meal status." };
   }
 
+  await refreshDailySummary(supabase, user.id, parsed.data.localDate);
   revalidatePath("/nutrition");
   revalidatePath("/dashboard");
   return { success: `Marked ${parsed.data.mealType} as ${parsed.data.status}.` };
@@ -287,43 +302,48 @@ export async function logPlannedMealAction(
     return { error: `No planned items for ${mealType}. Add them in the Plan tab.` };
   }
 
-  const logId = await ensureMealLog(supabase, user.id, localDate, mealType, "plan", "completed");
+  try {
+    const logId = await ensureMealLog(supabase, user.id, localDate, mealType, "plan", "completed");
 
-  const rows = planItems.map((pi) => {
-    const foodRaw = Array.isArray(pi.food_items) ? pi.food_items[0] : pi.food_items;
-    const servRaw = Array.isArray(pi.food_servings) ? pi.food_servings[0] : pi.food_servings;
-    const servingGrams = servRaw ? Number(servRaw.grams) : 100;
-    const servingName = servRaw ? servRaw.serving_name : "100 g";
-    const qty = Number(pi.quantity);
+    const rows = planItems.map((pi) => {
+      const foodRaw = Array.isArray(pi.food_items) ? pi.food_items[0] : pi.food_items;
+      const servRaw = Array.isArray(pi.food_servings) ? pi.food_servings[0] : pi.food_servings;
+      const servingGrams = servRaw ? Number(servRaw.grams) : 100;
+      const servingName = servRaw ? servRaw.serving_name : "100 g";
+      const qty = Number(pi.quantity);
 
-    const macros = calculateMacros(
-      {
-        calories_per_100g: Number(foodRaw?.calories_per_100g ?? 0),
-        protein_g: Number(foodRaw?.protein_g ?? 0),
-        carbs_g: Number(foodRaw?.carbs_g ?? 0),
-        fat_g: Number(foodRaw?.fat_g ?? 0),
-      },
-      servingGrams,
-      qty
-    );
+      const macros = calculateMacros(
+        {
+          calories_per_100g: Number(foodRaw?.calories_per_100g ?? 0),
+          protein_g: Number(foodRaw?.protein_g ?? 0),
+          carbs_g: Number(foodRaw?.carbs_g ?? 0),
+          fat_g: Number(foodRaw?.fat_g ?? 0),
+        },
+        servingGrams,
+        qty
+      );
 
-    return {
-      meal_log_id: logId,
-      food_id: pi.food_id,
-      food_name_snapshot: foodRaw?.name ?? "Planned food",
-      serving_name_snapshot: servingName,
-      grams: macros.grams,
-      quantity: qty,
-      calories: macros.calories,
-      protein_g: macros.protein_g,
-      carbs_g: macros.carbs_g,
-      fat_g: macros.fat_g,
-    };
-  });
+      return {
+        meal_log_id: logId,
+        food_id: pi.food_id,
+        food_name_snapshot: foodRaw?.name ?? "Planned food",
+        serving_name_snapshot: servingName,
+        grams: macros.grams,
+        quantity: qty,
+        calories: macros.calories,
+        protein_g: macros.protein_g,
+        carbs_g: macros.carbs_g,
+        fat_g: macros.fat_g,
+      };
+    });
 
-  const { error } = await supabase.from("meal_log_items").insert(rows);
-  if (error) return { error: error.message };
+    const { error } = await supabase.from("meal_log_items").insert(rows);
+    if (error) return { error: error.message };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Could not log planned meal." };
+  }
 
+  await refreshDailySummary(supabase, user.id, localDate);
   revalidatePath("/nutrition");
   revalidatePath("/dashboard");
   return { success: `Logged planned ${mealType}!` };
@@ -359,14 +379,19 @@ export async function copyYesterdayMealAction(
     return { error: `Yesterday's ${mealType} had no food items.` };
   }
 
-  const logId = await ensureMealLog(supabase, user.id, localDate, mealType, "copy", "completed");
+  try {
+    const logId = await ensureMealLog(supabase, user.id, localDate, mealType, "copy", "completed");
 
-  const { error } = await supabase.from("meal_log_items").insert(
-    prevItems.map((i) => ({ ...i, meal_log_id: logId }))
-  );
+    const { error } = await supabase.from("meal_log_items").insert(
+      prevItems.map((i) => ({ ...i, meal_log_id: logId }))
+    );
 
-  if (error) return { error: error.message };
+    if (error) return { error: error.message };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Could not copy yesterday's meal." };
+  }
 
+  await refreshDailySummary(supabase, user.id, localDate);
   revalidatePath("/nutrition");
   revalidatePath("/dashboard");
   return { success: `Copied yesterday's ${mealType}!` };
@@ -443,24 +468,29 @@ export async function logSavedComboAction(
     return { error: "Saved combo not found." };
   }
 
-  const logId = await ensureMealLog(supabase, user.id, localDate, mealType, "combo", "completed");
+  try {
+    const logId = await ensureMealLog(supabase, user.id, localDate, mealType, "combo", "completed");
 
-  const items = (combo.items_json as Array<Record<string, unknown>>).map((i) => ({
-    meal_log_id: logId,
-    food_id: (i.food_id as string | null) ?? null,
-    food_name_snapshot: String(i.food_name_snapshot ?? "Saved item"),
-    serving_name_snapshot: String(i.serving_name_snapshot ?? "serving"),
-    grams: Number(i.grams ?? 100),
-    quantity: Number(i.quantity ?? 1),
-    calories: Number(i.calories ?? 0),
-    protein_g: Number(i.protein_g ?? 0),
-    carbs_g: Number(i.carbs_g ?? 0),
-    fat_g: Number(i.fat_g ?? 0),
-  }));
+    const items = (combo.items_json as Array<Record<string, unknown>>).map((i) => ({
+      meal_log_id: logId,
+      food_id: (i.food_id as string | null) ?? null,
+      food_name_snapshot: String(i.food_name_snapshot ?? "Saved item"),
+      serving_name_snapshot: String(i.serving_name_snapshot ?? "serving"),
+      grams: Number(i.grams ?? 100),
+      quantity: Number(i.quantity ?? 1),
+      calories: Number(i.calories ?? 0),
+      protein_g: Number(i.protein_g ?? 0),
+      carbs_g: Number(i.carbs_g ?? 0),
+      fat_g: Number(i.fat_g ?? 0),
+    }));
 
-  const { error } = await supabase.from("meal_log_items").insert(items);
-  if (error) return { error: error.message };
+    const { error } = await supabase.from("meal_log_items").insert(items);
+    if (error) return { error: error.message };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Could not log saved combo." };
+  }
 
+  await refreshDailySummary(supabase, user.id, localDate);
   revalidatePath("/nutrition");
   revalidatePath("/dashboard");
   return { success: `Logged combo "${combo.name}"!` };

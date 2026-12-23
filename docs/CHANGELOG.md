@@ -7,6 +7,7 @@ All notable technical changes are recorded here with their Git commit references
 ## [MVP 2 — In Progress]
 
 ### Security
+- **High-Priority Hardening & Data Accuracy Batch:** HTML-escaped buddy invite email fields (`sendFriendInviteEmailAction`); extracted shared `refreshDailySummary()` (`src/modules/habits/summary.ts`) and wired it into meal logging, AI meals, workout completion, and Google Health step sync (keeps `/reports`, digests, streaks & leaderboards accurate); added `"/reports"` to middleware `PROTECTED_PREFIXES`; added rollback/error guards to group/challenge creation, `logMissedMealAdaptationAction`, and meal `ensureMealLog` flows; validated `localDate` in `logAiParsedItemsAction`.
 - **Critical RLS & Buddy Request Hardening (`0015_fix_critical_rls.sql`):** Blocked requester self-accepting pending buddy requests (both RLS and `respondBuddyRequestAction`); blocked unauthorized `group_members` joins and `role='owner'` self-escalation (invite-code RPC required for non-creators); required `can_view_challenge(challenge_id)` when inserting into `challenge_participants`.
 
 ### Added

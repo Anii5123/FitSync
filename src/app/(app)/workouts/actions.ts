@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dates";
 import { toCanonicalWeightKg } from "@/lib/units";
 import { STARTER_PLANS } from "@/modules/workouts/helpers";
+import { refreshDailySummary } from "@/modules/habits/summary";
 import {
   addWorkoutExerciseSchema,
   logSetSchema,
@@ -255,7 +256,7 @@ export async function completeWorkoutSessionAction(
     ? Math.max(1, Math.round((now.getTime() - startedMs) / 60000))
     : 30;
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("workout_sessions")
     .update({
       completed_at: now.toISOString(),
@@ -263,10 +264,15 @@ export async function completeWorkoutSessionAction(
       notes,
     })
     .eq("id", sessionId)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("local_date")
+    .maybeSingle();
 
   if (error) return { error: error.message };
 
+  if (updated?.local_date) {
+    await refreshDailySummary(supabase, user.id, updated.local_date);
+  }
   revalidatePath("/workouts");
   revalidatePath("/dashboard");
   return { success: `Workout completed in ${actualMinutes} min! Great job.` };
