@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 3 — Gym / Coach SaaS |
-| **Active Phase** | MVP 3 · Phase 3.1 — Multi-Tenancy, RBAC & Invite Onboarding *(code complete; run migration `0017` in Supabase!)* |
+| **Active Phase** | MVP 3 · Phase 3.2 — Coach / Trainer Workspace *(code complete; run migration `0018` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -187,10 +187,10 @@
 - [x] Build gym workspace (`/org`) with create-org, member roster, role management, and shareable gym invite-link onboarding (`/join/[code]`)
 - [ ] Run 2-gym cross-tenant isolation test in Supabase (Gym A cannot view Gym B)
 
-### Phase 3.2 — Coach / Trainer Workspace (`/coach`)
-- [ ] SQL migration: `coach_clients` + RLS policies (respecting client privacy consent)
-- [ ] Build coach dashboard: adherence scores, missed workouts, streak breaks, plateau flags
-- [ ] Build coach-assigned workout & meal plan template pushing
+### Phase 3.2 — Coach / Trainer Workspace (`/trainer`)
+- [x] SQL migration: `coach_clients` + `coach_plan_assignments` + RLS policies + privacy-safe `get_coach_client_metrics()` RPC (`0018_phase_3_2_coach_workspace.sql`)
+- [x] Build trainer dashboard (`/trainer`): adherence scores, missed workouts, streak breaks, 14d plateau flags, risk badges (`insights.ts` + `insights.test.ts`), and client privacy toggles (`share_weight`/`share_meals` OFF by default)
+- [x] Build coach-assigned workout & dated nutrition target template pushing with client approval inbox
 
 ### Phase 3.3 — White-Label Branding & Admin Panel (`/admin`, `/platform`)
 - [ ] SQL migration: `audit_logs`

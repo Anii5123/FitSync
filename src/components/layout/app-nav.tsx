@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Building2,
+  ClipboardList,
   Dumbbell,
   LayoutDashboard,
   LogOut,
@@ -53,6 +54,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: "Account",
     items: [
       { href: "/org", label: "Gym / Org", icon: Building2, section: "Account" },
+      { href: "/trainer", label: "Trainer", icon: ClipboardList, section: "Account" },
       { href: "/onboarding", label: "Profile", icon: UserCog, section: "Account" },
       { href: "/settings", label: "Settings", icon: Settings, section: "Account" },
     ],
