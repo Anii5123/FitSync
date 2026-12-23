@@ -13,6 +13,7 @@ import {
   Menu,
   Scale,
   Settings,
+  ShieldCheck,
   Sparkles,
   Trophy,
   UserCog,
@@ -55,6 +56,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     items: [
       { href: "/org", label: "Gym / Org", icon: Building2, section: "Account" },
       { href: "/trainer", label: "Trainer", icon: ClipboardList, section: "Account" },
+      { href: "/admin", label: "Admin", icon: ShieldCheck, section: "Account" },
       { href: "/onboarding", label: "Profile", icon: UserCog, section: "Account" },
       { href: "/settings", label: "Settings", icon: Settings, section: "Account" },
     ],
@@ -86,12 +88,14 @@ export function AppShell({
   userEmail,
   displayName,
   userRole = "USER",
+  orgBrand = null,
   signOutAction,
   children,
 }: {
   userEmail: string | null;
   displayName: string;
   userRole?: string;
+  orgBrand?: { name: string; logoUrl: string | null; accentHex: string } | null;
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
 }) {
@@ -112,7 +116,33 @@ export function AppShell({
       {/* ─── Desktop Fixed Left Sidebar (lg+) ─────────────────────── */}
       <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-[#1e3346] lg:bg-[#091520] print:hidden">
         <div className="flex h-16 items-center border-b border-[#1e3346]/70 px-5">
-          <FitSyncLogo />
+          {orgBrand ? (
+            <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
+              {orgBrand.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={orgBrand.logoUrl}
+                  alt={orgBrand.name}
+                  className="h-8 w-8 shrink-0 rounded-lg object-cover"
+                />
+              ) : (
+                <div
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-slate-950"
+                  style={{ backgroundColor: orgBrand.accentHex }}
+                >
+                  {orgBrand.name.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold text-white">{orgBrand.name}</p>
+                <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+                  Powered by FitSync
+                </p>
+              </div>
+            </Link>
+          ) : (
+            <FitSyncLogo />
+          )}
         </div>
 
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="Primary">

@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | **Active MVP** | MVP 3 — Gym / Coach SaaS |
-| **Active Phase** | MVP 3 · Phase 3.2 — Coach / Trainer Workspace *(code complete; run migration `0018` in Supabase!)* |
+| **Active Phase** | MVP 3 · Phase 3.3 — White-Label Branding & Admin Panel *(code complete; run migration `0019` in Supabase!)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -192,11 +192,10 @@
 - [x] Build trainer dashboard (`/trainer`): adherence scores, missed workouts, streak breaks, 14d plateau flags, risk badges (`insights.ts` + `insights.test.ts`), and client privacy toggles (`share_weight`/`share_meals` OFF by default)
 - [x] Build coach-assigned workout & dated nutrition target template pushing with client approval inbox
 
-### Phase 3.3 — White-Label Branding & Admin Panel (`/admin`, `/platform`)
-- [ ] SQL migration: `audit_logs`
-- [ ] Per-gym branding settings (logo, name, accent color)
-- [ ] Admin CRUD for global food DB, exercise library, and adaptive rule toggles
-- [ ] Moderation queue & audit log viewer
+### Phase 3.3 — White-Label Branding & Admin Panel (`/admin`)
+- [x] SQL migration: immutable `audit_logs`, `adaptive_rule_settings`, and `PLATFORM_ADMIN` global catalog RLS (`0019_phase_3_3_branding_admin.sql`)
+- [x] Per-gym branding settings (display name, HTTPS logo URL, accent color swatches) with live white-label sidebar badge (`branding.ts` + `branding.test.ts`)
+- [x] Admin panel (`/admin`) for global food quick-add, adaptive rule toggles, and immutable audit log viewer
 
 ### Phase 3.4 — Custom Domain, Production Email & PDF Reports
 - [ ] Purchase and attach custom domain in Vercel

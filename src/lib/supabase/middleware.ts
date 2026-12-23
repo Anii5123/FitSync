@@ -15,6 +15,7 @@ const PROTECTED_PREFIXES = [
   "/reports",
   "/org",
   "/trainer",
+  "/admin",
   "/settings",
   "/onboarding",
 ];
