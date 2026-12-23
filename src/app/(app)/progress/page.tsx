@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { ProgressClient } from "@/components/progress/progress-client";
+import { GoalsPanel, type FitnessGoalDTO } from "@/components/progress/goals-panel";
 import {
   ProgressPhotosPanel,
   type ProgressPhotoDTO,
@@ -33,6 +34,7 @@ export default async function ProgressPage() {
     { data: measurements },
     { data: photoRows },
     { data: sessionsWithSets },
+    { data: goalRows },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -73,6 +75,11 @@ export default async function ProgressPage() {
       .eq("user_id", user.id)
       .order("local_date", { ascending: false })
       .limit(40),
+    supabase
+      .from("fitness_goals")
+      .select("id, goal_type, title, start_value, current_value, target_value, unit, deadline, status, notes")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
   ]);
 
   const timezone = profile?.timezone ?? DEFAULT_TIMEZONE;
@@ -107,8 +114,25 @@ export default async function ProgressPage() {
   );
   const strengthByPattern = buildStrengthProgressionByPattern(flatSets);
 
+  const goals: FitnessGoalDTO[] = (goalRows ?? []).map((g) => ({
+    id: g.id,
+    goal_type: g.goal_type,
+    title: (g as { title?: string }).title || g.goal_type.replace("_", " "),
+    start_value: g.start_value !== null && g.start_value !== undefined ? Number(g.start_value) : null,
+    current_value:
+      g.current_value !== null && g.current_value !== undefined ? Number(g.current_value) : null,
+    target_value: Number(g.target_value),
+    unit: g.unit,
+    deadline: g.deadline ?? null,
+    status: g.status as FitnessGoalDTO["status"],
+    notes: (g as { notes?: string }).notes ?? "",
+  }));
+
+  const latestWeightKg = weightLogs?.[0] ? Number(weightLogs[0].weight_kg) : null;
+
   return (
     <div className="space-y-6">
+      <GoalsPanel goals={goals} latestWeightKg={latestWeightKg} />
       <ProgressClient
         today={today}
         initialUnits={units}

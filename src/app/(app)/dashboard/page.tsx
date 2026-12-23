@@ -10,12 +10,14 @@ import {
   Ruler,
   Scale,
   Sparkles,
+  Trophy,
   Utensils,
 } from "lucide-react";
 import { QuickHabitsBar } from "@/components/dashboard/quick-habits-bar";
 import { DayModeSelector } from "@/components/dashboard/day-mode-selector";
 import { CompletionRing } from "@/components/dashboard/completion-ring";
 import { LazyTrendCharts } from "@/components/charts/lazy-trend-charts";
+import { computeGoalProgressPct } from "@/modules/fitness/goals";
 import type { TrendPoint } from "@/components/charts/trend-charts";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -65,6 +67,16 @@ export default async function DashboardPage() {
   let stepsTrend: TrendPoint[] = [];
   let proteinTrend: TrendPoint[] = [];
   let mealsCompletedCount = 0;
+  let activeGoals: Array<{
+    id: string;
+    goal_type: string;
+    title: string;
+    start_value: number | null;
+    current_value: number | null;
+    target_value: number;
+    unit: string;
+    status: string;
+  }> = [];
 
   if (configured) {
     const user = await getCurrentUser();
@@ -100,6 +112,7 @@ export default async function DashboardPage() {
         { data: recRow },
         { data: activePlan },
         { data: recentMealLogs },
+        { data: goalsRaw },
       ] = await Promise.all([
         supabase
           .from("fitness_profiles")
@@ -190,6 +203,13 @@ export default async function DashboardPage() {
           .eq("user_id", user.id)
           .order("local_date", { ascending: false })
           .limit(60),
+        supabase
+          .from("fitness_goals")
+          .select("id, goal_type, title, start_value, current_value, target_value, unit, status")
+          .eq("user_id", user.id)
+          .eq("status", "active")
+          .order("created_at", { ascending: false })
+          .limit(4),
       ]);
 
       goalLabel =
@@ -296,6 +316,18 @@ export default async function DashboardPage() {
         .sort((a, b) => a[0].localeCompare(b[0]))
         .slice(-14)
         .map(([date, value]) => ({ date, value }));
+
+      activeGoals = (goalsRaw ?? []).map((g) => ({
+        id: g.id,
+        goal_type: g.goal_type,
+        title: (g as { title?: string }).title || g.goal_type.replace("_", " "),
+        start_value: g.start_value !== null && g.start_value !== undefined ? Number(g.start_value) : null,
+        current_value:
+          g.current_value !== null && g.current_value !== undefined ? Number(g.current_value) : null,
+        target_value: Number(g.target_value),
+        unit: g.unit,
+        status: g.status,
+      }));
     }
   }
 
@@ -532,6 +564,50 @@ export default async function DashboardPage() {
         currentSleepHours={sleepHrs}
         stepsSource={stepsSource}
       />
+
+      {/* Active Personal Goals Strip */}
+      {activeGoals.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-slate-400">
+              <Trophy className="h-3.5 w-3.5 text-emerald-400" /> My Active Goals
+            </h2>
+            <Link href="/progress" className="text-xs font-semibold text-emerald-400 hover:underline">
+              Manage Goals →
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {activeGoals.map((g) => {
+              const pct = computeGoalProgressPct({
+                goalType: g.goal_type,
+                startValue: g.start_value,
+                currentValue: g.current_value,
+                targetValue: g.target_value,
+                status: g.status,
+              });
+              return (
+                <Link key={g.id} href="/progress" className="fs-card fs-card-hover rounded-2xl p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-xs font-bold text-white">{g.title}</p>
+                    <span className="text-xs font-extrabold tabular-nums text-emerald-300">
+                      {pct}%
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] tabular-nums text-slate-400">
+                    {g.current_value ?? "—"} / {g.target_value} {g.unit}
+                  </p>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#07111a]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Trend Charts */}
       <section className="space-y-3">
