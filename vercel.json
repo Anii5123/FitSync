@@ -7,6 +7,12 @@
       "timezone": "Asia/Kolkata",
       "path": "/api/cron/weekly-digest",
       "requestMethod": "GET"
+    },
+    "step-sync": {
+      "schedule": "0 */6 * * *",
+      "timezone": "Asia/Kolkata",
+      "path": "/api/cron/step-sync",
+      "requestMethod": "GET"
     }
   }
 }

@@ -333,7 +333,7 @@ export function NutritionClient({
         </div>
 
         {showTargetEditor && (
-          <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#1e3346] bg-[#07111a]/70 p-4 sm:grid-cols-5">
+          <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#1e3346] bg-[#07111a]/70 p-4 md:grid-cols-5">
             {(
               [
                 ["calories", "Calories (kcal)"],

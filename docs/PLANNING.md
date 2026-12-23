@@ -10,8 +10,8 @@
 
 | Field | Value |
 |---|---|
-| **Active MVP** | MVP 2 — Friends, AI & Reports |
-| **Active Phase** | MVP 2 · Phase 2.6 — Reports, Digests, Export & Privacy *(code complete; run migration `0013` in Supabase!)* |
+| **Active MVP** | MVP 2 — Complete *(ready for MVP 3 Gym/Coach SaaS)* |
+| **Active Phase** | MVP 2 Complete (Phases 2.1–2.6) + Responsive Sidebar UI Redesign *(run migrations `0009`–`0014` in Supabase)* |
 | **Primary Stack** | Next.js (App Router, TS) · Vercel · Supabase · Gmail SMTP · Gemini AI |
 | **Steps Strategy** | Manual default + optional Google Health API v4 adapter |
 | **Domain / Paid Infra** | None required for MVP 1 & MVP 2 |
@@ -130,13 +130,13 @@
 ## 3. MVP 2 — Friends, Optional Step Sync & Gemini AI *(Friend Group Rollout)*
 
 ### Phase 2.1 — Activity Sync Adapter + Optional Google Health v4
-- [ ] SQL migration: `external_connections` (service-role only)
-- [ ] Build AES-256-GCM encryption helper (`src/lib/crypto.ts`)
-- [ ] Refactor step saving behind `activity_source` adapter (`manual` vs `google_health`)
-- [ ] Build Google OAuth 2.0 connect/callback routes requesting `googlehealth.activity_and_fitness.readonly`
-- [ ] Implement `dailyRollUp` step sync + "Sync Now" button + `/api/cron/step-sync` (secured by `CRON_SECRET`)
-- [ ] Verify manual override precedence (zero double-counting)
-- [ ] Add clear UI notice: *if device steps aren't available in Google Health cloud, manual entry stays active*
+- [x] SQL migration: `external_connections` (service-role only, direct `anon`/`authenticated` access revoked) (`0014_phase_2_1_external_connections.sql`)
+- [x] Build AES-256-GCM encryption helper (`src/lib/crypto.ts` + `src/lib/crypto.test.ts`)
+- [x] Refactor step saving behind `activity_source` adapter (`manual` vs `google_health`) (`src/modules/activity/adapter.ts` + `adapter.test.ts`)
+- [x] Build Google OAuth 2.0 connect/callback routes requesting `googlehealth.activity_and_fitness.readonly`
+- [x] Implement `dailyRollUp` step sync + "Sync Now" / "Disconnect" controls on `/settings` + `/api/cron/step-sync` (secured by `CRON_SECRET`, scheduled every 6h in `vercel.json`)
+- [x] Verify manual override precedence (zero double-counting) via unit tests
+- [x] Add clear UI notice: *if device steps aren't available in Google Health cloud, manual entry stays active*
 
 ### Phase 2.2 — Buddy Connect & Privacy Engine
 - [x] SQL migration: `buddy_connections`, `buddy_sharing_settings`, `activity_feed`, `reactions` + **strict RLS policies, auto-seed trigger & SECURITY DEFINER RPCs** (`0009_phase_2_2_buddy_connect.sql`)

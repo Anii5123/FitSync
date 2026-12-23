@@ -47,6 +47,7 @@ export default async function DashboardPage() {
   let proteinIn = 0;
   let proteinTarget = 110;
   let stepsToday = 0;
+  let stepsSource: "manual" | "google_health" = "manual";
   let waterMl = 0;
   let sleepMinutes = 0;
   let workoutDoneToday = false;
@@ -140,7 +141,7 @@ export default async function DashboardPage() {
           .eq("local_date", today),
         supabase
           .from("activity_logs")
-          .select("local_date, steps")
+          .select("local_date, steps, source")
           .eq("user_id", user.id)
           .order("local_date", { ascending: false })
           .limit(14),
@@ -222,8 +223,11 @@ export default async function DashboardPage() {
       proteinIn = macros.protein_g;
       mealsCompletedCount = (todayMeals ?? []).filter((m) => m.status === "completed").length;
 
-      const todayActivity = (activityHistory ?? []).find((a) => a.local_date === today);
+      const todayActivity = (activityHistory ?? []).find((a) => a.local_date === today) as
+        | { local_date: string; steps: number; source?: string }
+        | undefined;
       stepsToday = Number(todayActivity?.steps ?? 0);
+      stepsSource = todayActivity?.source === "google_health" ? "google_health" : "manual";
       sleepMinutes = Number(sleepToday?.sleep_minutes ?? 0);
       waterMl = (hydrationToday ?? []).reduce((s, h) => s + Number(h.water_ml), 0);
       workoutDoneToday = (workoutsToday ?? []).length > 0;
@@ -304,7 +308,7 @@ export default async function DashboardPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold text-emerald-300">
-                <CheckCircle2 className="h-3.5 w-3.5" /> MVP 1 Complete
+                <CheckCircle2 className="h-3.5 w-3.5" /> MVP 2 Complete
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
                 <Flame className="h-3.5 w-3.5" /> {streak}-day streak
@@ -480,6 +484,7 @@ export default async function DashboardPage() {
         currentSteps={stepsToday}
         currentWaterMl={waterMl}
         currentSleepHours={sleepHrs}
+        stepsSource={stepsSource}
       />
 
       {/* Trend Charts */}

@@ -11,6 +11,7 @@ import { getPublicEnv } from "@/lib/env";
 import { isSmtpConfigured, sendMail } from "@/modules/mailer";
 import { renderWeeklyDigestEmail } from "@/modules/reports/email-template";
 import { loadUserPeriodReport } from "@/modules/reports/loader";
+import { syncUserGoogleHealthSteps } from "@/modules/activity/sync";
 
 const notificationPrefsSchema = z.object({
   weekly_digest_email: z.boolean(),
@@ -46,6 +47,40 @@ export async function updateNotificationPrefsAction(input: {
   revalidatePath("/settings");
   revalidatePath("/reports");
   return { success: "Notification preferences saved." };
+}
+
+export async function syncGoogleHealthNowAction(): Promise<{ error?: string; success?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Please sign in first." };
+
+  const res = await syncUserGoogleHealthSteps(user.id);
+  revalidatePath("/settings");
+  revalidatePath("/dashboard");
+  if (!res.ok) return { error: res.message };
+  return { success: res.message };
+}
+
+export async function disconnectGoogleHealthAction(): Promise<{ error?: string; success?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Please sign in first." };
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("external_connections")
+    .update({
+      access_token_enc: null,
+      refresh_token_enc: null,
+      status: "disconnected",
+      last_error: "",
+    })
+    .eq("user_id", user.id)
+    .eq("provider", "google_health");
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/settings");
+  revalidatePath("/dashboard");
+  return { success: "Google Health disconnected. Manual step logging stays active." };
 }
 
 export async function sendTestDigestEmailAction(): Promise<{ error?: string; success?: string }> {

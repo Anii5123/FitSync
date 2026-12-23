@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Droplets, Footprints, Moon, RotateCcw, X } from "lucide-react";
@@ -16,12 +17,14 @@ interface QuickHabitsBarProps {
   currentSteps: number;
   currentWaterMl: number;
   currentSleepHours: number;
+  stepsSource?: "manual" | "google_health";
 }
 
 export function QuickHabitsBar({
   currentSteps,
   currentWaterMl,
   currentSleepHours,
+  stepsSource = "manual",
 }: QuickHabitsBarProps) {
   const router = useRouter();
   const [stepsInput, setStepsInput] = useState(currentSteps > 0 ? String(currentSteps) : "");
@@ -83,8 +86,16 @@ export function QuickHabitsBar({
               Save
             </button>
           </div>
-          <p className="mt-1.5 text-[10px] text-slate-500">
-            Source: manual (ready for optional Google Health sync in MVP 2)
+          <p className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500">
+            <span>
+              Source:{" "}
+              <span className={stepsSource === "google_health" ? "text-emerald-400" : "text-slate-300"}>
+                {stepsSource === "google_health" ? "Google Health" : "manual"}
+              </span>
+            </span>
+            <Link href="/settings" className="text-emerald-400/90 hover:underline">
+              Sync settings →
+            </Link>
           </p>
         </div>
 

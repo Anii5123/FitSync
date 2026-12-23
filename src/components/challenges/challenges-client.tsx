@@ -137,7 +137,7 @@ export function ChallengesClient({
         <p className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
           <Award className="h-3.5 w-3.5 text-emerald-400" /> Milestone Badges
         </p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           {badges.map((b) => (
             <div
               key={b.id}

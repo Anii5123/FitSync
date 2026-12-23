@@ -7,6 +7,7 @@ import { DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dates";
 import { computeDailyCompletion } from "@/modules/habits/scoring";
 import { isValidDayMode, type DayMode } from "@/modules/habits/day-mode";
 import { estimateDefaultTargets, sumMacros } from "@/modules/nutrition/calc";
+import { resolveStepWrite } from "@/modules/activity/adapter";
 
 export type HabitActionResult = {
   error?: string;
@@ -171,18 +172,20 @@ export async function logStepsAction(steps: number): Promise<HabitActionResult> 
   if (!user) return { error: "Please sign in first." };
 
   const localDate = getLocalDateString(new Date(), timezone);
-  const approxDistanceM = Math.round(parsed.data.steps * 0.72);
-  const approxActiveMin = Math.round(parsed.data.steps / 100);
+  const decision = resolveStepWrite({
+    incomingSteps: parsed.data.steps,
+    incomingSource: "manual",
+  });
 
   const { error } = await supabase.from("activity_logs").upsert(
     {
       user_id: user.id,
       local_date: localDate,
-      steps: parsed.data.steps,
-      distance_m: approxDistanceM,
-      active_minutes: approxActiveMin,
-      source: "manual",
-      is_manual_override: true,
+      steps: decision.steps,
+      distance_m: decision.distance_m,
+      active_minutes: decision.active_minutes,
+      source: decision.source,
+      is_manual_override: decision.is_manual_override,
     },
     { onConflict: "user_id,local_date" }
   );

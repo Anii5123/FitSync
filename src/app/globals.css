@@ -18,9 +18,30 @@
   color-scheme: dark;
 }
 
+html,
 body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07111a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e3346;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b4760;
 }
