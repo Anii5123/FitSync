@@ -29,6 +29,7 @@ import {
   ROLE_LABELS,
   type UserRole,
 } from "@/modules/tenant/rbac";
+import { OrgBillingPanel, type PaymentOrderDTO } from "@/components/org/org-billing-panel";
 
 export interface OrgSummary {
   id: string;
@@ -71,6 +72,8 @@ export function OrgClient({
   members,
   invites,
   subscription = null,
+  razorpayReady = false,
+  payments = [],
   appUrl,
 }: {
   currentUserId: string;
@@ -79,6 +82,8 @@ export function OrgClient({
   members: OrgMemberDTO[];
   invites: OrgInviteDTO[];
   subscription?: OrgSubscriptionDTO | null;
+  razorpayReady?: boolean;
+  payments?: PaymentOrderDTO[];
   appUrl: string;
 }) {
   const router = useRouter();
@@ -306,6 +311,11 @@ export function OrgClient({
                 style={{ width: `${seatPct}%` }}
               />
             </div>
+            <OrgBillingPanel
+              razorpayReady={razorpayReady}
+              currentTier={tier}
+              payments={payments}
+            />
           </section>
         );
       })()}

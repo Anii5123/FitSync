@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { getPublicEnv } from "@/lib/env";
 import { canManageOrg, canViewOrgRoster, type UserRole } from "@/modules/tenant/rbac";
+import { isRazorpayConfigured } from "@/modules/billing/razorpay";
+import type { PaymentOrderDTO } from "@/components/org/org-billing-panel";
 import {
   OrgClient,
   type OrgInviteDTO,
@@ -31,9 +33,10 @@ export default async function OrgPage() {
   let members: OrgMemberDTO[] = [];
   let invites: OrgInviteDTO[] = [];
   let subscription: OrgSubscriptionDTO | null = null;
+  let payments: PaymentOrderDTO[] = [];
 
   if (orgId) {
-    const [{ data: orgRow }, membersRes, invitesRes, subRes] = await Promise.all([
+    const [{ data: orgRow }, membersRes, invitesRes, subRes, payRes] = await Promise.all([
       supabase
         .from("organizations")
         .select("id, name, slug, status")
@@ -57,12 +60,21 @@ export default async function OrgPage() {
             .eq("organization_id", orgId)
             .maybeSingle()
         : Promise.resolve({ data: null }),
+      canManageOrg(currentRole)
+        ? supabase
+            .from("payment_orders")
+            .select("id, plan_tier, amount_paise, status, razorpay_payment_id, created_at")
+            .eq("organization_id", orgId)
+            .order("created_at", { ascending: false })
+            .limit(10)
+        : Promise.resolve({ data: [] as PaymentOrderDTO[] }),
     ]);
 
     org = (orgRow as OrgSummary | null) ?? null;
     members = ((membersRes.data ?? []) as OrgMemberDTO[]);
     invites = ((invitesRes.data ?? []) as OrgInviteDTO[]);
     subscription = (subRes.data as OrgSubscriptionDTO | null) ?? null;
+    payments = ((payRes.data ?? []) as PaymentOrderDTO[]);
   }
 
   let appUrl = "https://fitsync-chi-ten.vercel.app";
@@ -80,6 +92,8 @@ export default async function OrgPage() {
       members={members}
       invites={invites}
       subscription={subscription}
+      razorpayReady={isRazorpayConfigured()}
+      payments={payments}
       appUrl={appUrl}
     />
   );
