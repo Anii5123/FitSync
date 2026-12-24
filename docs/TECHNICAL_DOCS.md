@@ -155,7 +155,6 @@ Run strictly in this order inside **Supabase → SQL Editor** for any fresh envi
 | 23 | `supabase/migrations/0021_mvp3_critical_and_high_fixes.sql` | Column-level consent guard trigger on `coach_clients`, blocks silent org switching in `accept_org_invite()`, ends stale coach links on `remove_org_member()`, per-client timezone in `get_coach_client_metrics()` |
 | 24 | `supabase/migrations/0022_mvp3_medium_and_low_polish.sql` | Strict slug regex in `create_organization()` and immutable guard trigger on `org_invites` (`uses_count`, `invited_role`, `code`, `organization_id`) |
 | 25 | `supabase/migrations/0023_multi_goals.sql` | Expands `fitness_goals` with `title`, `start_value`, `current_value`, `notes`, and new goal types (`dumbbell_weight`, `weekly_workouts`, `daily_protein`, `daily_sleep`, `custom`) |
-| 26 | `supabase/migrations/0024_razorpay_payments.sql` | Immutable-to-client `payment_orders` ledger for Razorpay gym plan checkout & webhooks (service-role writes only) |
 
 > **Important Postgres Rule for Future Migrations:** Always include **both** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` + policies **AND** explicit `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ... TO authenticated;` (omit `UPDATE`/`DELETE` for append-only tables).
 
@@ -214,7 +213,7 @@ In **Vercel → Project `fitsync` → Deployments**, select the previous known-g
 ## 8. Handover / Freelance Gym Deployment Checklist
 To spin up an isolated instance for a paying gym client:
 1. Create a new Supabase project (`ap-south-1`).
-2. Run migrations `0001` → `0024` and seeds `001` → `002` in order.
+2. Run migrations `0001` → `0023` and seeds `001` → `002` in order.
 3. Configure custom SMTP (Brevo/Resend with client domain SPF/DKIM/DMARC) in Supabase Auth & Vercel.
 4. Fork/deploy repo to Vercel (`bom1`) with the client's env vars + custom domain.
 5. Set Supabase **Auth → URL Configuration** Site URL & Redirect URLs to the client's domain.
